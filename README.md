@@ -9,6 +9,7 @@ Play it at https://ffc1910.github.io/highland-league-manager/
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole game |
+| `3d/` | The 3D TV view, loaded only when it's picked. It uses three.js (licence in `3d/THREE-LICENSE.txt`) |
 | `manifest.webmanifest` | The app's name, icon and colours |
 | `sw.js` | Offline play and updates |
 | `icon-*.png`, `apple-touch-icon.png` | App icons |

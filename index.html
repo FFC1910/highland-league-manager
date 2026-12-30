@@ -102,7 +102,7 @@ textarea,input[type=text],select{width:100%;padding:11px;border:1px solid var(--
 #match .wrap{max-width:760px;padding-top:12px;padding-bottom:30px}
 .sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.sc>div{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(13px,3.6vw,18px);line-height:1.1}.sc>div:last-child{flex-direction:row-reverse;text-align:right}.sc svg{width:38px;height:38px;flex:none}.sc strong{font-size:clamp(32px,9vw,46px);font-stretch:115%;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 #mclock{text-align:center;font-weight:700;margin:4px 0 8px;color:#ffe14d}
-#cv{width:100%;display:block;border-radius:10px}
+#cv{width:100%;display:block;border-radius:10px}#cv3{width:100%;aspect-ratio:5/3;display:block;border-radius:10px;background:#1c2329}#cv3[hidden],#m3msg[hidden],#m3tag[hidden]{display:none}#m3tag{position:absolute;left:0;top:0;font-weight:700;font-size:13px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none}#m3msg{position:absolute;inset:0;margin:0;display:grid;place-content:center;font-weight:650;background:#1c2329}
 #mstage{position:relative;overflow:hidden;border-radius:10px}#mflash{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none}#mflash[hidden]{display:none}
 .flb{width:100%;background:#07181fed;border-block:6px solid;box-shadow:inset 0 3px var(--k2),inset 0 -3px var(--k2);padding:12px 8px 10px;text-align:center;color:#fff;animation:fpop .3s cubic-bezier(.2,1.5,.5,1)}.flb canvas{display:block;margin:0 auto 6px;image-rendering:pixelated;animation:fbl .36s steps(1) .3s 2}
 .flb b{display:block;font-weight:900;font-stretch:112%;font-size:clamp(20px,6vw,36px);line-height:1.1}.flb i{font-style:normal;font-weight:650;font-size:clamp(14px,3.8vw,19px);color:#d5dee0}
@@ -120,14 +120,14 @@ textarea,input[type=text],select{width:100%;padding:11px;border:1px solid var(--
 #match .li{border-color:#2c3236}#match .mute,#match em{color:#aab2b8}
 .sbar{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0;text-align:center}.sbar div{display:flex;height:8px;gap:2px}
 #match .wrap{padding:8px 12px 24px}.sc strong{font-size:clamp(30px,8.6vw,46px)}
-.mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:2px 0 6px}#mclock{margin:0;font-size:17px;font-variant-numeric:tabular-nums}#msnd{display:flex;justify-content:flex-end}
-#mview .seg{margin:0;gap:4px;justify-content:flex-start;flex-wrap:nowrap}#mview .seg button{flex:0 0 auto;min-height:36px;padding:4px 12px;font-size:14px}#msnd .snd{width:44px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid #444b52;border-radius:8px}#msnd svg{margin:0!important}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:2px 0 6px}#mclock{margin:0;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}#msnd{display:flex;justify-content:flex-end}
+#mview .seg{margin:0;gap:4px;justify-content:flex-start;flex-wrap:nowrap}#mview .seg button{flex:0 0 auto;min-height:36px;padding:4px 12px;font-size:14px}#msnd .snd{width:44px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid #444b52;border-radius:8px}#msnd svg{margin:0!important}@media(max-width:374px){#mview .seg button{padding:4px 9px}#mclock{font-size:15px}}#mstage.tv #mflash{align-items:flex-end;padding:0 0 10px}#mstage.tv .flb{width:auto;margin:0 auto;border:0;border-left:6px solid;border-radius:4px;box-shadow:inset 4px 0 var(--k2);display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:center;text-align:left;padding:7px 14px 7px 16px}#mstage.tv .flb canvas{margin:0;grid-row:1/3}#mstage.tv .flb b{font-size:17px;align-self:end}#mstage.tv .flb i{font-size:13px;align-self:start}
 #mscor{margin-bottom:6px}#mtick{padding:6px 2px 0;min-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mctl{margin:7px 0}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#mctl .four .btn{padding:6px 4px;min-height:42px;font-size:15px}
 #mst{display:flex;justify-content:center;gap:26px;font-size:13px;color:#aab2b8}#mst b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}#mst b:first-child{margin-right:5px}#mst b:last-child{margin-left:5px}
 #mtabs .seg{margin:7px 0 2px;gap:4px}#mtabs .seg button{min-height:38px;padding:4px 9px;font-size:14px}
 #feed div{padding:6px 0;grid-template-columns:32px 1fr;font-size:14.5px;line-height:1.32}#feed div.goal{font-size:16px}
 </style>
-<div id="match" hidden><div class="wrap"><div class="sc" id="msc"></div><div class="mrow"><div id="mview"></div><div id="mclock"></div><div id="msnd"></div></div><div id="mscor"></div><div id="mstage"><canvas id="cv" role="img" aria-label="Match in progress"></canvas><div id="mflash" role="status" hidden></div></div><div id="tbar" hidden><p id="tline" aria-live="polite"></p></div><div id="mtick"></div><div id="mctl"></div><div id="mpan"></div><div id="mst"></div><div id="mtabs"></div><div id="mbody"></div><div id="feed"></div></div></div>
+<div id="match" hidden><div class="wrap"><div class="sc" id="msc"></div><div class="mrow"><div id="mview"></div><div id="mclock"></div><div id="msnd"></div></div><div id="mscor"></div><div id="mstage"><canvas id="cv" role="img" aria-label="Match in progress"></canvas><canvas id="cv3" role="img" aria-label="Match in progress, 3D TV view" hidden></canvas><span id="m3tag" hidden></span><p id="m3msg" hidden>Getting the TV cameras into place</p><div id="mflash" role="status" hidden></div></div><div id="tbar" hidden><p id="tline" aria-live="polite"></p></div><div id="mtick"></div><div id="mctl"></div><div id="mpan"></div><div id="mst"></div><div id="mtabs"></div><div id="mbody"></div><div id="feed"></div></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true"><div id="sheetin"></div></div><div id="toast" hidden role="status"></div>
 
 <script>
@@ -670,9 +670,9 @@ function draw(){if(!S)return title();hush();$('title').hidden=true;$('start').hi
 /* ---------- LIVE MATCH ----------
  The engine (step) decides what happens each minute. The field (F) acts it out: agents steer smoothly
  towards targets, the ball is passed between them, and shots are queued and shown one at a time. */
-let M=null,F=null,X=null,mtab='feed',view=sget('hlm.view.v1')==='text'?'text':'2d',fast=false,paused=false,raf=0,subk=null,lastT=0,L=null;const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let M=null,F=null,X=null,mtab='feed',view=(v=>['text','3d'].includes(v)?v:'2d')(sget('hlm.view.v1')),fast=false,paused=false,raf=0,subk=null,lastT=0,L=null;const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function play(){const bad=S.xi.some(i=>!i||!S.P[i]||!avail(S.P[i]));if(bad){const left=S.xi.map(i=>i&&S.P[i]&&avail(S.P[i])?i:null),sl=slots(S.form);left.forEach((i,k)=>{if(!i){const b=S.sq[S.me].map(j=>S.P[j]).filter(p=>avail(p)&&!left.includes(p.id)).sort((x,y)=>eff(y,sl[k])-eff(x,sl[k]))[0];left[k]=b?b.id:null}});S.xi=left;toast('Unavailable players were replaced')}
- const c=cur(),f=c.f;M=mkMatch(f[0],f[1],c.neu);M.live=true;M.oth=(c.c?S.cups[c.c].ties.filter(t=>t[1]&&t.some(i=>LG.has(i))):c.cup?S.cup.ties:S.rounds[c.k.r]).filter(t=>!t.includes(S.me)).map(t=>mkMatch(t[0],t[1],c.neu));X={l:[],t:0};mtab='feed';M.cup=!!c.cup;M.fin=c.fin;M.venue=c.venue;M.att=c.venue==='Hampden Park'?Math.min(50000,Math.round((C[f[0]].att+C[f[1]].att)*(1.1+R()*.3))):crowd(f[0],f[1]);M.ph=0;const H=kit(f[0]),W=awayKit(f[0],f[1]);M.kh=[H.a,H.b];M.ka=W.d;
+ const c=cur(),f=c.f;M=mkMatch(f[0],f[1],c.neu);M.live=true;M.oth=(c.c?S.cups[c.c].ties.filter(t=>t[1]&&t.some(i=>LG.has(i))):c.cup?S.cup.ties:S.rounds[c.k.r]).filter(t=>!t.includes(S.me)).map(t=>mkMatch(t[0],t[1],c.neu));X={l:[],t:0};mtab='feed';M.cup=!!c.cup;M.fin=c.fin;M.venue=c.venue;M.eve=c.date.getDay()!==6;M.att=c.venue==='Hampden Park'?Math.min(50000,Math.round((C[f[0]].att+C[f[1]].att)*(1.1+R()*.3))):crowd(f[0],f[1]);M.ph=0;const H=kit(f[0]),W=awayKit(f[0],f[1]);M.kh=[H.a,H.b];M.ka=W.d;
  M.see={h:0,a:0,sh:[0,0],on:[0,0],sc:[]};L=null;flclear();field();
  $('match').hidden=false;$('match').scrollTop=0;document.body.style.overflow='hidden';$('feed').innerHTML='';$('mpan').innerHTML='';paused=false;
  $('msc').innerHTML=`<div>${shirt(M.h.id)}<span>${esc(C[M.h.id].n)}</span></div><strong id="mres"></strong><div>${shirt(M.a.id,W.s)}<span>${esc(C[M.a.id].n)}</span></div>`;
@@ -688,7 +688,7 @@ function mdraw(){const v=M.see;mbody();put('mres',v.h+'–'+v.a);put('mclock',M.
 function show(e){feed(e);chant(e);if(e.k==='goal')flash(e);if(e.k==='goal')M.see.sc.push({s:e.s===M.h?'h':'a',n:S.P[e.x.p]?.n||'',m:e.m});const i=e.s===M.h?0:1;if(e.k==='goal'||e.k==='shot'){M.see.sh[i]++;if(e.x.r!=='miss')M.see.on[i]++;if(e.k==='goal')i?M.see.a++:M.see.h++}mdraw()}
 /* the other grounds play the same minute; their goals show on the ticker */
 function others(quiet){for(const o of M.oth)for(const e of step(o))if(e.k==='goal'){o.nw=M.min;if(!quiet){const p=S.P[e.x.p],b=document.createElement('b');b.textContent=`${C[o.h.id].n} ${o.gh}–${o.ga} ${C[o.a.id].n}`;$('mtick').replaceChildren('Latest: ',b,` (${last(p.n)} ${o.min}')`)}}}
-function tick(){let n=0;for(const e of step(M)){if(e.k==='goal'||e.k==='shot')F.q.push(e);else{feed(e);if(e.k==='card'||e.k==='red'){flash(e);if(view==='2d'&&!F.att&&['hold','pass'].includes(F.mode)){const k=ot(keyOf(e.s)),B={x:cl(F.b.x,.06,.94),y:cl(F.b.y,.06,.94)};setpiece('free',k,{ball:B,taker:near(k,B)})}sfx('peep',.25)}if(view==='text')X.l.push({t:(e.k==='card'?'YELLOW CARD. ':e.k==='red'?'RED CARD! ':'')+e.t,s:e.s,d:FLK[e.k]?2:1.3,c:e.k})}n++}others();if(view==='text'&&!n&&R()<.38)quietly();mdraw()}
+function tick(){let n=0;for(const e of step(M)){if(e.k==='goal'||e.k==='shot')F.q.push(e);else{feed(e);if(e.k==='card'||e.k==='red'){flash(e);if(view!=='text'&&!F.att&&['hold','pass'].includes(F.mode)){const k=ot(keyOf(e.s)),B={x:cl(F.b.x,.06,.94),y:cl(F.b.y,.06,.94)};setpiece('free',k,{ball:B,taker:near(k,B)})}sfx('peep',.25)}if(view==='text')X.l.push({t:(e.k==='card'?'YELLOW CARD. ':e.k==='red'?'RED CARD! ':'')+e.t,s:e.s,d:FLK[e.k]?2:1.3,c:e.k})}n++}others();if(view==='text'&&!n&&R()<.38)quietly();mdraw()}
 
 /* ---------- TEXT MODE ---------- one line at a time; every chance builds the same way, so nothing gives a goal away */
 const BU={a:['{m} picks it up in midfield...','{m} looks up...','{m} gets away down the right...','{m} beats his man on the left...','{m} wins it and drives forward...'],c:['{t} have a corner. {m} takes it...','{m} swings one in from the left...','Free kick to {t}. {m} stands over it...'],n:['{p} pounces on a loose ball...','{p} wins it off the last defender...','A long ball drops for {p}...'],b:['He finds {p} on the edge of the box...','It\'s threaded through to {p}...','{p} is in space...','{p} has only the keeper to beat...'],bh:['{p} is up for it...','It\'s heading for {p} at the far post...'],s:['{p} shoots!','{p} lets fly!','{p} must score!','{p} goes for goal!'],sh:['{p} meets it with his head!','{p} gets up highest!']};
@@ -699,7 +699,14 @@ function quietly(){const s=R()<.5?M.h:M.a,p=who(s,{G:.3,D:3,M:4,F:2});if(p)bar(f
 function build(e){const x=e.x,l=[],g=t=>l.push({t:fill(pick(t),x,e.s),s:e.s,d:1.1});if(x.m){g(x.h?BU.c:BU.a);g(x.h?BU.bh:BU.b)}else g(BU.n);g(x.h?BU.sh:BU.s);l[l.length-1].k=1;l.push({t:(e.k==='goal'?'GOAL! ':'')+e.t.replace(/ Set up by.*$/,''),s:e.s,d:e.k==='goal'?2.8:1.5,e});return l}
 function enter(l){X.t=0;if(l.k)sfx('kick',.45,.1,.86);bar(l.t,l.s,l.e?.k==='goal');if(FLK[l.c]){const b=$('tbar'),y=l.c==='card';b.style.background=y?'#ffe14d':'#c8201a';b.style.color=y?'#111':'#fff'}if(l.e){F.q.shift();show(l.e)}}
 function textloop(d){if(X.l.length){if(!X.l[0].on){X.l[0].on=1;enter(X.l[0]);return}X.t+=d;if(X.t>=X.l[0].d)X.l.shift()}else if(F.q.length)X.l=build(F.q[0]);else if(M.ph!==1&&M.ph!==3&&(F.clk+=d)>=.5){F.clk=0;minute()}}
-function setview(){const t=view==='text';$('cv').hidden=t;$('tbar').hidden=!t;$('mview').innerHTML=seg('view',view,[['2d','2D'],['text','Text']]);$('msnd').innerHTML=sndb('snd','i')}
+/* the 3D view is a separate file, fetched the first time it's picked. Play waits for it, and if it can't run here the 2D view takes over */
+let V3=null,V3p=null,V3on=null;
+function load3(){if(V3||V3p)return;const no=()=>{V3=V3p=V3on=null;if(view==='3d'){if(M){A.view('2d');toast('3D TV isn\'t available on this device or connection, so here\'s 2D')}else view='2d'}};
+ V3p=import('./3d/match3d.js?v=29ab23ba5a').then(async m=>{await new Promise(r=>setTimeout(r,60));V3=m.create($('cv3'));$('m3msg').hidden=true;$('cv3').addEventListener('webglcontextlost',no,{once:true})}).catch(no)}
+function paint3(d,real){if(!V3||!M||!F)return;const c=$('cv3'),w=$('mstage').clientWidth,h=Math.round(w*.6);if(!w)return;if(V3.size[0]!==w||V3.size[1]!==h){c.style.height=h+'px';V3.resize(w,h)}
+ if(V3on!==M){V3on=M;V3.match({home:kit(M.h.id),away:awayKit(M.h.id,M.a.id).s||kit(M.a.id),att:M.att,wx:M.wx,eve:M.eve})}
+ const q=V3.frame(d,F,(k,j)=>(k==='h'?M.h:M.a).xi[j],real),g=$('m3tag'),i=q&&(q.k==='h'?M.h:M.a).xi[q.j];g.hidden=!i||!!FLN;if(i&&!FLN){g.textContent=last(S.P[i].n);g.style.transform=`translate(${q.x*w}px,${q.y*h}px) translate(-50%,-100%)`}}
+function setview(){const t=view==='text';$('mstage').classList.toggle('tv',view==='3d');$('cv').hidden=view!=='2d';$('cv3').hidden=view!=='3d';$('m3tag').hidden=true;$('m3msg').hidden=view!=='3d'||!!V3;if(view==='3d')load3();$('tbar').hidden=!t;$('mview').innerHTML=seg('view',view,[['text','Text'],['2d','2D'],['3d','3D TV']]);$('msnd').innerHTML=sndb('snd','i')}
 
 /* ---------- TABS UNDER THE MATCH ---------- */
 function mbody(){const c=M.cup;$('mtabs').dataset.k!==mtab+c&&($('mtabs').innerHTML=seg('mtab',mtab,[['feed','Commentary'],['lat','Latest'],...(c?[]:[['tab','Table']]),['rate','Ratings']]),$('mtabs').dataset.k=mtab+c);$('feed').hidden=mtab!=='feed';const v=M.see,g=$('mbody');
@@ -778,11 +785,11 @@ function sim(d){F.now+=d;F.t+=d;const b=F.b,play=M.ph===0||M.ph===2;
   p.vx=ease(p.vx,wx,mx>.2?7:4.5,d);p.vy=ease(p.vy,wy,mx>.2?7:4.5,d)}
  for(const p of all){p.x+=p.vx*d;p.y+=p.vy*d;const s=Math.hypot(p.vx,p.vy*AR);p.s=s;p.run=(p.run||0)+s*d*150;const t=s>.02?Math.atan2(p.vy*AR,p.vx):Math.atan2((b.y-p.y)*AR,b.x-p.x);let u=t-p.a;u=Math.atan2(Math.sin(u),Math.cos(u));p.a+=u*(1-Math.exp(-7*d))}}
 function minute(){if(M.ph===0&&M.min>=45){M.ph=1;feed({m:45,t:'Half time.'});sfx('half',.27);swapEnds();bar(`Half time. ${C[M.h.id].n} ${M.see.h}–${M.see.a} ${C[M.a.id].n}`);kick(F.first==='h'?'a':'h');mdraw()}else if(M.min>=90)full();else tick()}
-function loop(t){if(!M)return;raf=requestAnimationFrame(loop);murmur(t);let d=lastT?Math.min(.1,(t-lastT)/1000):0;lastT=t;
- if(!paused&&d){d*=fast?2.5:1;if(view==='text')textloop(d);else{if(M.ph!==1&&M.ph!==3){const idle=!F.q.length&&!F.att&&['hold','pass'].includes(F.mode);if(idle&&(!FLN||FLN.k==='goal'))F.clk+=d;
+function loop(t){if(!M)return;raf=requestAnimationFrame(loop);murmur(t);let d=lastT?Math.min(.1,(t-lastT)/1000):0;const real=lastT?(t-lastT)/1000:0,wait=view==='3d'&&!V3;lastT=t;
+ if(!paused&&d&&!wait){d*=fast?2.5:1;if(view==='text')textloop(d);else{if(M.ph!==1&&M.ph!==3){const idle=!F.q.length&&!F.att&&['hold','pass'].includes(F.mode);if(idle&&(!FLN||FLN.k==='goal'))F.clk+=d;
    if(F.clk>=.46){F.clk=0;minute()}}
   for(let r=d;r>1e-5;r-=1/60)sim(Math.min(r,1/60))}}
- if(view==='2d')paint()}
+ if(view==='2d')paint();else if(view==='3d')paint3(paused?0:d,real)}
 /* pitch, stand and crowd are drawn once and reused, so each frame only draws what moves */
 function layers(W,H,D){const cv=()=>{const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const g=c.getContext('2d');g.scale(D,D);return[c,g]};const top=H*.13,px=W*.03,pw=W-px*2,ph=H-top-H*.05,X=x=>px+x*pw,Y=y=>top+H*.025+y*ph;const[bg,g]=cv();
  g.fillStyle='#262b30';g.fillRect(0,0,W,H);g.fillStyle='#d8dcdf';g.fillRect(0,top*.86,W,2);
@@ -992,9 +999,9 @@ addEventListener('resize',tsize);
 /* ---------- MATCH FLASHES ---------- GOAL, YELLOW CARD and RED CARD across the pitch, one at a time */
 const FLQ=[];let FLN=null,flt0=0;
 const FLK={goal:['GOAL',null,2600],card:['YELLOW CARD',['#fffbe0','#fff0a0','#ffe14d','#f6c92f','#8a6a12'],2200,'#ffe14d'],red:['RED CARD',['#ffd9d2','#ff8f7e','#f0402f','#d3261b','#64110c'],2600,'#e5281c']};
-function flash(e){if(view!=='2d'||!FLK[e.k])return;FLQ.push(e);if(!FLN)flnext()}
+function flash(e){if(view==='text'||!FLK[e.k])return;FLQ.push(e);if(!FLN)flnext()}
 function flclear(){clearTimeout(flt0);FLQ.length=0;FLN=null;$('mflash').hidden=true}
-function flnext(){const e=FLN=FLQ.shift()||null,b=$('mflash');b.hidden=true;if(!e||!M)return;const[t,pal,ms,card]=FLK[e.k],p=S.P[e.x?.p],k=e.s===M.h?M.kh:M.ka,cw=card?16:0,W=wide(t)+cw+2,H=21,box=$('cv'),d=window.devicePixelRatio||1,z=Math.max(1,Math.floor(Math.min(box.clientWidth*.92/W,box.clientHeight*(card?.2:.3)/H)*d)/d);
+function flnext(){const e=FLN=FLQ.shift()||null,b=$('mflash');b.hidden=true;if(!e||!M)return;const[t,pal,ms,card]=FLK[e.k],p=S.P[e.x?.p],k=e.s===M.h?M.kh:M.ka,cw=card?16:0,W=wide(t)+cw+2,H=21,box=$(view==='3d'?'cv3':'cv'),d=window.devicePixelRatio||1,tv=view==='3d',z=Math.max(1,Math.floor(Math.min(box.clientWidth*(tv?.44:.92)/W,box.clientHeight*(tv?.17:card?.2:.3)/H)*d)/d);
  b.innerHTML=`<div class="flb" style="border-color:${k[0]};--k2:${k[1]}"><canvas width="${W}" height="${H}" style="width:${W*z}px;height:${H*z}px" aria-hidden="true"></canvas><span class="vh">${t[0]+t.slice(1).toLowerCase()}</span><b>${esc(p?.n||'')}</b><i>${e.x?.two?'Second yellow. ':''}${esc(C[e.s.id].n)}, ${e.m}'</i></div>`;
  const q=b.querySelector('canvas').getContext('2d');if(card){q.fillStyle='#07181f';q.fillRect(0,0,14,20);q.fillStyle=pal[4];q.fillRect(1,16,12,3);q.fillStyle=card;q.fillRect(1,1,12,16);q.fillStyle=pal[1];q.fillRect(1,1,12,1);q.fillRect(1,1,1,16)}word(q,t,cw+1,1,1,pal);
  b.hidden=false;flt0=setTimeout(()=>{b.hidden=true;flt0=setTimeout(flnext,120)},ms*(fast?.7:1))}
