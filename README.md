@@ -1,6 +1,6 @@
 # Highland League Manager
 
-An unofficial football management game set in the Highland League. It runs in the browser and can be added to a phone's home screen.
+An unofficial football management game. Every career starts at a Highland League club and can climb through six tiers of Scottish football, and into Europe. It runs in the browser and can be added to a phone's home screen.
 
 Play it at https://ffc1910.github.io/highland-league-manager/
 
@@ -20,4 +20,4 @@ There is no build step. GitHub Pages serves these files as they are.
 ## Notes
 
 - Careers are saved on each player's own device. Use More, then Copy save code, to move one.
-- Not connected with the Highland League or any club. Attributes, ratings, injuries, transfers and money are made up.
+- Not connected with any league or club. Attributes, ratings, injuries, transfers and money are made up.
