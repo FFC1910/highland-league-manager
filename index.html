@@ -309,7 +309,7 @@ function gen(p){const nm=p.o||p.n,c=p.r/5,W=AW[p.p];p.t=AK.map((_,k)=>{const h=h
 function tweak(p,d){const o=AW[p.p].flatMap((w,i)=>Array(w).fill(i));for(let n=Math.abs(d);n>0;n--){const i=pick(o);p.t[i]=cl(p.t[i]+Math.sign(d),1,20)}p.r=Math.round(rate(p.t,p.p))}
 const fresh=p=>{p.as=p.rs=p.rn=p.mom=0;p.fm=[];return p},ave=p=>p.rn?(p.rs/p.rn).toFixed(2):'–';
 /* careers saved before attributes existed get them here, matched to each player's old rating */
-function up(s){for(const p of Object.values(s.P)){if(!Array.isArray(p.t)||p.t.length!==12)gen(p);if(p.rn==null)fresh(p);if(!s.fs&&p.real&&p.p==='F'&&(p.o||p.n)==='Fraser Stewart'&&!user.fra?.t){const n=p.n;p.p='M';p.n=p.o||n;gen(p);p.n=n}}s.fs=1;s.won||=[];return s.dv?(S=s,setLG(),s):migrate(s)}
+function up(s){for(const p of Object.values(s.P)){if(!Array.isArray(p.t)||p.t.length!==12)gen(p);if(p.rn==null)fresh(p);if(!s.fs&&p.real&&p.p==='F'&&(p.o||p.n)==='Fraser Stewart'&&!user.fra?.t){const n=p.n;p.p='M';p.n=p.o||n;gen(p);p.n=n}}s.fs=1;s.won||=[];return s.dv?(S=s,relist(s),setLG(),s):migrate(s)}
 
 const POS=['G','D','M','F'],PN={G:'GK',D:'DF',M:'MF',F:'FW'};
 let S=null;
@@ -328,7 +328,7 @@ const avail=p=>!p.out&&!p.ban;
 /* ---------- SEASON ---------- */
 const FORM={'4-4-2':[4,4,2],'4-3-3':[4,3,3],'4-5-1':[4,5,1],'3-5-2':[3,5,2],'5-3-2':[5,3,2]},slots=f=>['G',...FORM[f].flatMap((n,i)=>Array(n).fill(POS[i+1]))];
 const CUPN=['Preliminary round','Round of 16','Quarter-final','Semi-final','Final'],CW=[6,13,20,27,38];
-function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
+function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,lu:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
  for(const c of CLUBS)S.sq[c.id]=squad(c.id);S.aif={};for(const c of CLUBS)S.aif[c.id]=pick(Object.keys(FORM));if(id!=='bro')S.aif.bro='4-3-3';S.spon=sponsor(id);startSeason();S.xi=auto(id,S.form);market();save();theme();tab='home';sel=null;draw()}
 function setTarget(){const ids=[...LG],n=ids.length,rank=ids.sort((x,y)=>str(y)-str(x)).indexOf(S.me)+1;S.target=rank<=3?2:n<14?Math.min(n-2,rank):rank<=8?rank:Math.min(n-2,16,rank)}
 function startSeason(){const d=S.dv[S.me],ids=[...LG];S.ord=shuf(ids);const s=sched(S.ord,d);S.rounds=d==='P'?[...s.slice(0,33),...Array(5).fill(null)]:s;S.top6=null;S.res=S.rounds.map(()=>null);S.week=0;S.cal=calOf(d);S.cup={alive:shuf(ids),log:[],ties:null};S.tab=newTab(ids);S.od={};for(const q of DV)if(q!==d)S.od[q]=newOd(q);
@@ -426,7 +426,7 @@ function marks(M){if(M.mk)return;M.mk={};let best=null;for(const[s,f,g]of[[M.h,M
 
 /* ---------- CUP OPPONENTS FROM OUTSIDE THE LEAGUE ----------
  name|league|strength|shirt a|shirt b|pattern|ground|capacity|typical gate|lon|lat (strengths, gates and most colours are invented or approximate) */
-const LV={P:'Premiership',C:'Championship',1:'League One',2:'League Two',H:'Highland League',E:'Lowland League East',W:'Lowland League West',K:'North Caledonian League',N:'North of Scotland League',S:'East of Scotland League',M:'Midlands League',V:'West of Scotland League',D:'South of Scotland League',n:'North of Scotland Championship',e:'East of Scotland First Division',v:'West of Scotland First Division',B:'young side',X:'European club'};
+const LV={P:'Premiership',C:'Championship',1:'League One',2:'League Two',H:'Highland League',E:'Lowland League East',W:'Lowland League West',K:'North Caledonian League',N:'North of Scotland League',S:'East of Scotland League',M:'Midlands League',V:'West of Scotland League',D:'South of Scotland League',n:'North of Scotland Championship',e:'East of Scotland First Division',v:'West of Scotland First Division',Z:'lower leagues',B:'young side',X:'European club'};
 const GUEST=`Aberdeen|P|84|c8102e|ffffff|plain|Pittodrie Stadium|19274|15000|-2.09|57.16
 Celtic|P|90|16973b|ffffff|hoops|Celtic Park|60411|52000|-4.21|55.85
 Dundee|P|81|12224a|ffffff|plain|Dens Park|11775|6000|-2.97|56.48
@@ -501,14 +501,14 @@ Newton Stewart|W|56|15171a|ffffff|plain|Blairmount Park|1500|150|-4.48|54.96
 Pollok|W|65|15171a|ffffff|stripes|Newlandsfield Park|2000|800|-4.29|55.82
 Renfrew|W|61|1b46a8|ffffff|plain|New Western Park|1000|250|-4.39|55.87
 Troon|W|62|1b46a8|ffffff|plain|Portland Park|2500|350|-4.65|55.54
-Haddington Athletic|S|57|7a1230|1b46a8|plain|Millfield Park|1500|200|-2.77|55.96
+Haddington Athletic|S|59|7a1230|1b46a8|plain|Millfield Park|1500|200|-2.77|55.96
 Penicuik Athletic|S|59|1b46a8|ffffff|plain|Penicuik Park|2000|250|-3.22|55.83
-Preston Athletic|S|55|1b46a8|ffffff|plain|Pennypit Park|1500|200|-2.98|55.96
+Preston Athletic|S|57|1b46a8|ffffff|plain|Pennypit Park|1500|200|-2.98|55.96
 Irvine Meadow|V|59|1b46a8|ffffff|plain|Meadow Park|3000|350|-4.66|55.62
-Kirkintilloch Rob Roy|V|60|c8102e|15171a|plain|Kirkintilloch Community Sports Complex|1000|300|-4.16|55.94
-Bonnyton Thistle|V|58|1b46a8|ffffff|plain|Synergy Arena|500|150|-4.52|55.61
-Threave Rovers|v|61|15171a|ffffff|stripes|Meadow Park|1500|200|-3.93|54.94
-Glasgow University|v|54|15171a|f5a81c|plain|Garscube Sports Complex|500|100|-4.32|55.9
+Kirkintilloch Rob Roy|V|58|c8102e|15171a|plain|Kirkintilloch Community Sports Complex|1000|300|-4.16|55.94
+Bonnyton Thistle|v|55|1b46a8|ffffff|plain|Synergy Arena|500|150|-4.52|55.61
+Threave Rovers|v|56|15171a|ffffff|stripes|Meadow Park|1500|200|-3.93|54.94
+Glasgow University|Z|54|15171a|f5a81c|plain|Garscube Sports Complex|500|100|-4.32|55.9
 Tayport|M|59|c8102e|15171a|plain|The Canniepairt|2000|200|-2.88|56.45
 Stonehaven|N|55|ffffff|c8102e|plain|Glenury Park|1000|180|-2.21|56.97
 Dyce|N|56|1b46a8|ffffff|plain|Ian Mair Park|1000|150|-2.18|57.2
@@ -590,58 +590,73 @@ Stranraer Reserves|D|50|1b46a8|ffffff|plain|Stair Park|4178|60|-5.01|54.9|B
 Wigtown & Bladnoch|D|50|c8102e|ffffff|plain|Trammondford Park|888|80|-4.45|54.87
 Jeanfield Swifts|S|60|1b46a8|ffffff|plain|Riverside Stadium|1000|200|-3.43|56.41
 Camelon Juniors|S|60|c8102e|ffffff|plain|Carmuirs Park|2000|250|-3.82|56.0
-Inverkeithing Hillfield Swifts|S|57|c8102e|ffffff|plain|Ballast Bank|1000|150|-3.4|56.03
-Sauchie Juniors|S|59|15171a|ffffff|plain|Beechwood Park|2000|180|-3.77|56.13
+Inverkeithing Hillfield Swifts|Z|57|c8102e|ffffff|plain|Ballast Bank|1000|150|-3.4|56.03
+Sauchie Juniors|S|58|15171a|ffffff|plain|Beechwood Park|2000|180|-3.77|56.13
 Dunbar United|S|59|15171a|ffffff|plain|New Countess Park|1500|220|-2.53|55.99
-Kinnoull|S|57|c8102e|ffffff|plain|Tulloch Park|1200|140|-3.46|56.41
-Glenrothes|S|57|c8102e|ffffff|plain|Warout Stadium|2000|180|-3.15|56.19
-Luncarty|S|56|1b46a8|ffffff|plain|Brownlands Park|1000|130|-3.47|56.45
+Kinnoull|e|52|c8102e|ffffff|plain|Tulloch Park|1200|140|-3.46|56.41
+Glenrothes|e|55|c8102e|ffffff|plain|Warout Stadium|2000|180|-3.15|56.19
+Luncarty|Z|56|1b46a8|ffffff|plain|Brownlands Park|1000|130|-3.47|56.45
 Dundonald Bluebell|S|58|1b46a8|ffffff|plain|Moorside Park|2000|200|-3.26|56.15
 Newtongrange Star|S|58|1b46a8|ffffff|plain|New Victoria Park|2300|200|-3.07|55.86
-Armadale Thistle|S|56|1b46a8|ffffff|plain|Volunteer Park|2000|160|-3.7|55.9
-Whitburn|S|56|7a1230|ffffff|plain|Central Park|2000|170|-3.69|55.87
-Lothian Thistle Hutchison Vale|S|57|7a1230|ffffff|plain|Saughton Sports Complex|1000|120|-3.25|55.94
+Armadale Thistle|S|57|1b46a8|ffffff|plain|Volunteer Park|2000|160|-3.7|55.9
+Whitburn|S|58|7a1230|ffffff|plain|Central Park|2000|170|-3.69|55.87
+Lothian Thistle Hutchison Vale|Z|57|7a1230|ffffff|plain|Saughton Sports Complex|1000|120|-3.25|55.94
 Crossgates Primrose|e|54|c8102e|ffffff|plain|Humbug Park|2000|120|-3.38|56.09
-Oakley United|e|54|c8102e|ffffff|plain|Blairwood Park|2000|120|-3.56|56.08
+Oakley United|e|53|c8102e|ffffff|plain|Blairwood Park|2000|120|-3.56|56.08
 Leith Athletic|e|54|15171a|ffffff|stripes|Peffermill|500|110|-3.15|55.93
-Blackburn United|e|53|1b46a8|ffffff|plain|New Murrayfield Park|1500|100|-3.62|55.87
-Arniston Rangers|e|53|7a1230|ffffff|plain|Newbyres Park|2000|110|-3.06|55.84
-Kirkcaldy & Dysart|e|53|1b46a8|ffffff|plain|Denfield Park|1000|100|-3.14|56.13
-Rosyth|e|53|1b46a8|ffffff|plain|Fleet Grounds|1000|100|-3.42|56.03
-Bathgate Thistle|e|53|1b46a8|ffffff|plain|Creamery Park|2000|110|-3.64|55.9
-Heriot-Watt University|e|52|12224a|f5cf1b|plain|Riccarton Campus|500|60|-3.32|55.91
-Vale of Leithen|e|52|12224a|ffffff|plain|Victoria Park|1500|130|-3.06|55.62
-Kennoway Star Hearts|e|54|7a1230|ffffff|plain|Treaton Park|1000|110|-3.05|56.21
-Thornton Hibs|e|53|0a7a43|ffffff|plain|Memorial Park|1500|100|-3.15|56.16
-St Andrews United|e|54|15171a|ffffff|plain|Recreation Park|1000|130|-2.81|56.33
-Easthouses Lily|e|52|c8102e|ffffff|plain|Newbattle Complex|1500|90|-3.07|55.87
+Blackburn United|S|56|1b46a8|ffffff|plain|New Murrayfield Park|1500|100|-3.62|55.87
+Arniston Rangers|Z|53|7a1230|ffffff|plain|Newbyres Park|2000|110|-3.06|55.84
+Kirkcaldy & Dysart|e|55|1b46a8|ffffff|plain|Denfield Park|1000|100|-3.14|56.13
+Rosyth|Z|53|1b46a8|ffffff|plain|Fleet Grounds|1000|100|-3.42|56.03
+Bathgate Thistle|e|54|1b46a8|ffffff|plain|Creamery Park|2000|110|-3.64|55.9
+Heriot-Watt University|e|53|12224a|f5cf1b|plain|Riccarton Campus|500|60|-3.32|55.91
+Vale of Leithen|Z|52|12224a|ffffff|plain|Victoria Park|1500|130|-3.06|55.62
+Kennoway Star Hearts|e|52|7a1230|ffffff|plain|Treaton Park|1000|110|-3.05|56.21
+Thornton Hibs|S|57|0a7a43|ffffff|plain|Memorial Park|1500|100|-3.15|56.16
+St Andrews United|S|59|15171a|ffffff|plain|Recreation Park|1000|130|-2.81|56.33
+Easthouses Lily|e|53|c8102e|ffffff|plain|Newbattle Complex|1500|90|-3.07|55.87
 Arthurlie|V|61|1b46a8|ffffff|plain|Dunterlie Park|3000|350|-4.39|55.8
-Hurlford United|V|60|c8102e|ffffff|plain|Blair Park|2000|300|-4.46|55.6
-Drumchapel United|V|61|c8102e|ffffff|plain|Donald Dewar Centre|1000|250|-4.38|55.91
-Glenafton Athletic|V|61|c8102e|ffffff|plain|Loch Park|3000|350|-4.19|55.38
+Hurlford United|V|61|c8102e|ffffff|plain|Blair Park|2000|300|-4.46|55.6
+Drumchapel United|V|60|c8102e|ffffff|plain|Donald Dewar Centre|1000|250|-4.38|55.91
+Glenafton Athletic|V|60|c8102e|ffffff|plain|Loch Park|3000|350|-4.19|55.38
 Shotts Bon Accord|V|60|7a1230|ffffff|plain|Hannah Park|2000|300|-3.8|55.82
-St Cadoc's|V|60|f5cf1b|1b46a8|plain|McKenna Park|1000|200|-4.38|55.82
-Gartcairn|V|59|c8102e|15171a|plain|MTC Park|1000|180|-3.97|55.87
-Benburb|V|58|1b46a8|ffffff|plain|New Tinto Park|1000|200|-4.34|55.86
-Petershill|V|59|7a1230|ffffff|plain|Petershill Park|1500|220|-4.22|55.88
-Darvel|V|60|1b46a8|ffffff|plain|Recreation Park|2200|300|-4.28|55.61
-Cambuslang Rangers|V|59|1b46a8|ffffff|plain|Somervell Park|2000|250|-4.16|55.82
-Rutherglen Glencairn|V|59|15171a|ffffff|plain|New Southcroft Park|1500|250|-4.22|55.84
-Ashfield|V|57|1b46a8|ffffff|plain|Saracen Park|3570|180|-4.25|55.89
-Blantyre Victoria|v|56|1b46a8|ffffff|plain|Castle Park|1500|150|-4.09|55.79
-Kilbirnie Ladeside|v|56|f5a81c|15171a|plain|Valefield Park|3000|200|-4.68|55.75
-Maybole Juniors|v|55|1b46a8|ffffff|plain|Ladywell Stadium|2000|150|-4.68|55.35
-Muirkirk|v|55|1b46a8|ffffff|plain|Burnside Park|2000|140|-4.07|55.52
-Craigmark Burntonians|v|55|c8102e|ffffff|plain|Station Park|1500|130|-4.4|55.33
-Whitletts Victoria|v|56|0a7a43|ffffff|hoops|Voluntary Park|1500|150|-4.6|55.47
-Lanark United|v|55|1b46a8|ffffff|plain|Moor Park|2000|140|-3.77|55.67
+St Cadoc's|V|59|f5cf1b|1b46a8|plain|McKenna Park|1000|200|-4.38|55.82
+Gartcairn|v|56|c8102e|15171a|plain|MTC Park|1000|180|-3.97|55.87
+Benburb|V|57|1b46a8|ffffff|plain|New Tinto Park|1000|200|-4.34|55.86
+Petershill|v|57|7a1230|ffffff|plain|Petershill Park|1500|220|-4.22|55.88
+Darvel|V|57|1b46a8|ffffff|plain|Recreation Park|2200|300|-4.28|55.61
+Cambuslang Rangers|v|54|1b46a8|ffffff|plain|Somervell Park|2000|250|-4.16|55.82
+Rutherglen Glencairn|V|60|15171a|ffffff|plain|New Southcroft Park|1500|250|-4.22|55.84
+Ashfield|Z|57|1b46a8|ffffff|plain|Saracen Park|3570|180|-4.25|55.89
+Blantyre Victoria|v|55|1b46a8|ffffff|plain|Castle Park|1500|150|-4.09|55.79
+Kilbirnie Ladeside|V|58|f5a81c|15171a|plain|Valefield Park|3000|200|-4.68|55.75
+Maybole Juniors|v|54|1b46a8|ffffff|plain|Ladywell Stadium|2000|150|-4.68|55.35
+Muirkirk|Z|55|1b46a8|ffffff|plain|Burnside Park|2000|140|-4.07|55.52
+Craigmark Burntonians|Z|55|c8102e|ffffff|plain|Station Park|1500|130|-4.4|55.33
+Whitletts Victoria|v|57|0a7a43|ffffff|hoops|Voluntary Park|1500|150|-4.6|55.47
+Lanark United|v|56|1b46a8|ffffff|plain|Moor Park|2000|140|-3.77|55.67
 Thorniewood United|v|56|1b46a8|ffffff|plain|Robertson Park|2000|140|-4.08|55.83
-Bellshill Athletic|v|55|15171a|ffffff|plain|Rockburn Park|1000|140|-4.02|55.82
-Larkhall Thistle|v|54|c8102e|ffffff|plain|Gasworks Park|2000|140|-3.97|55.74
+Bellshill Athletic|v|56|15171a|ffffff|plain|Rockburn Park|1000|140|-4.02|55.82
+Larkhall Thistle|Z|54|c8102e|ffffff|plain|Gasworks Park|2000|140|-3.97|55.74
 Neilston|v|57|7a1230|1b46a8|plain|Brig O'Lea Stadium|2000|180|-4.43|55.79
-Vale of Clyde|v|55|1b46a8|ffffff|plain|Fullarton Park|1500|130|-4.17|55.84
-Yoker Athletic|v|55|1b46a8|ffffff|plain|Holm Park|3500|140|-4.4|55.91
-Greenock Juniors|v|55|1b46a8|ffffff|plain|Ravenscraig Stadium|3000|150|-4.8|55.94`.split('\n').map(l=>{const[n,lg,s,a,b,k,g,cap,att,x,y,res]=l.split('|');return{id:'g_'+n.toLowerCase().replace(/[^a-z0-9]/g,''),n,lg,s:+s,a:'#'+a,b:'#'+b,k,g,cap:+cap,att:+att,x:+x,y:+y,...(res?{res:1}:{}),...(+y>57.58&&+x<-3.4?{north:1}:{})}});
+Vale of Clyde|V|59|1b46a8|ffffff|plain|Fullarton Park|1500|130|-4.17|55.84
+Yoker Athletic|Z|55|1b46a8|ffffff|plain|Holm Park|3500|140|-4.4|55.91
+Greenock Juniors|Z|55|1b46a8|ffffff|plain|Ravenscraig Stadium|3000|150|-4.8|55.94
+Edinburgh South|S|57|1b46a8|ffffff|plain|Paties Road Stadium|1200|120|-3.24|55.91
+Edinburgh University|S|56|0a7a43|ffffff|plain|New Peffermill Stadium|1100|100|-3.15|55.93
+Hutchison Vale|e|55|7a1230|ffffff|plain|Saughton Enclosure|1000|110|-3.25|55.94
+Lochore Welfare|e|54|c8102e|ffffff|plain|Central Park|1200|110|-3.27|56.14
+Whitehill Welfare|e|54|7a1230|7ab8e6|plain|Ferguson Park|1500|120|-3.11|55.86
+West Calder United|e|53|1b46a8|ffffff|plain|Hermand Park|1000|100|-3.57|55.85
+Coldstream|e|53|1b46a8|ffffff|plain|Home Park|1000|90|-2.25|55.65
+Lochgelly Albert|e|52|c8102e|ffffff|plain|Gardiners Park|1500|100|-3.31|56.13
+St Roch's|V|59|0a7a43|ffffff|hoops|James McGrory Park|2000|250|-4.21|55.88
+Ardrossan Winton Rovers|V|58|c8102e|ffffff|plain|Winton Park|2000|220|-4.81|55.65
+Cumbernauld United|V|58|c8102e|ffffff|plain|Guy's Meadow|1000|180|-3.99|55.95
+Maryhill|v|55|c8102e|15171a|plain|Lochburn Park|1800|150|-4.29|55.9
+Lesmahagow|v|55|c8102e|ffffff|plain|Craighead Park|2000|130|-3.89|55.64
+Kilsyth Rangers|v|55|1b46a8|ffffff|plain|Duncansfield|1500|140|-4.05|55.98
+Thorn Athletic|v|54|1b46a8|ffffff|plain|Thorn Athletic Sports Academy|500|100|-4.52|55.83`.split('\n').map(l=>{const[n,lg,s,a,b,k,g,cap,att,x,y,res]=l.split('|');return{id:'g_'+n.toLowerCase().replace(/[^a-z0-9]/g,''),n,lg,s:+s,a:'#'+a,b:'#'+b,k,g,cap:+cap,att:+att,x:+x,y:+y,...(res?{res:1}:{}),...(+y>57.58&&+x<-3.4?{north:1}:{})}});
 for(const c of CLUBS)c.lg='H';for(const g of GUEST)C[g.id]=g;
 /* ---------- EUROPE'S CLUBS ---------- this season's real league-phase line-ups. Strengths are approximate and the players are made up */
 const EUL=`c|Real Madrid,ES,97;Paris Saint-Germain,FR,97;Como,IT,90;Barcelona,ES,97;Liverpool,EN,96;Real Betis,ES,91;Arsenal,EN,97;Manchester City,EN,96;Sporting CP,PT,92;Borussia Dortmund,DE,92;Aston Villa,EN,92;Inter Milan,IT,95;Club Brugge,BE,89;Galatasaray,TR,90;Bayern Munich,DE,97;Fenerbahçe,TR,89;VfB Stuttgart,DE,91;Atlético Madrid,ES,94;Manchester United,EN,93;Bodø/Glimt,NO,87;LASK,AT,84;Porto,PT,91;RB Leipzig,DE,91;Villarreal,ES,91;Roma,IT,92;Shakhtar Donetsk,UA,86;Viking,NO,83;Napoli,IT,93;Lille,FR,90;PSV Eindhoven,NL,90;AEK Athens,GR,86;Feyenoord,NL,89;Sabah,AZ,80;Lens,FR,89;Slavia Prague,CZ,87;Slovan Bratislava,SK,82
@@ -771,7 +786,11 @@ function takeJob(id){if(!(S.of||[]).some(o=>o.id===id))return close();close();ne
  if(S.done)nextSeason();else{nextUp();market();save();draw()}scrollTo(0,0);toast('Welcome to '+C[id].n)}
 
 /* ---------- OLDER SAVES ---------- a career from before the pyramid joins it at the same week, with every other league caught up */
-function migrate(s){S=s;resetClubs();s.dv=baseDv();s.st={};s.lic=baseLic();s.of=[];s.rep=cl(C[s.me].s+(s.season-1),50,80);setLG();const f=s.rounds[0],a=Array(18);f.forEach(([h,w],i)=>{const z=i%2?[h,w]:[w,h];a[i]=z[0];a[17-i]=z[1]});s.ord=a;s.top6=null;
+/* first-season careers that began with the wrong East and West of Scotland line-ups: the right clubs take over the places, results and all. Careers further on keep what they have */
+function relist(s){if(s.lu)return;s.lu=1;if(s.season>1||s.done||s.sacked||s.cups.po||'SVev'.includes(s.dv[s.me]))return;const b=baseDv(),nd={},out={},add={};for(const d of'SVev'){const want=Object.keys(b).filter(i=>b[i]===d),have=inD(d,s.dv);out[d]=have.filter(i=>!want.includes(i));add[d]=want.filter(i=>!have.includes(i))}
+ for(const d of'SV'){const o=s.od[d],m={};if(!o||out[d].length!==add[d].length)return;out[d].forEach((i,k)=>m[i]=add[d][k]);nd[d]={...o,o:o.o.map(i=>m[i]||i),t:Object.fromEntries(Object.entries(o.t).map(([i,r])=>[m[i]||i,r]))}}
+ for(const d of'SVev')for(const i of out[d])delete s.dv[i];for(const d of'SVev')for(const i of inD(d,b))s.dv[i]=d;Object.assign(s.od,nd);s.of=s.of.filter(o=>s.dv[o.id])}
+function migrate(s){S=s;s.lu=1;resetClubs();s.dv=baseDv();s.st={};s.lic=baseLic();s.of=[];s.rep=cl(C[s.me].s+(s.season-1),50,80);setLG();const f=s.rounds[0],a=Array(18);f.forEach(([h,w],i)=>{const z=i%2?[h,w]:[w,h];a[i]=z[0];a[17-i]=z[1]});s.ord=a;s.top6=null;
  const wk=s.done?39:s.week;s.od={};for(const d of DV)if(d!=='H')s.od[d]=newOd(d);for(let w=0;w<Math.min(39,wk);w++)othersPlay(w);
  if(!s.cups)s.cups=mkCups(s);const sn=s.season,nw=newCups({...s,season:1});Object.assign(s.cups,nw);s.season=sn;for(const c in nw){const x=s.cups[c];for(let g=0;g<30&&!over(x)&&x.ties.length&&x.wk[x.r]<wk;g++)playRound(c)}clearGuests();
  if(s.done){s.done=false;s.hist.pop();for(const i of s.yi||[])delete s.P[i];s.yi=null;s.week=39;nextUp()}else if(s.sacked)lowOffers();return S}
