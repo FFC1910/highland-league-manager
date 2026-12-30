@@ -19,5 +19,5 @@ There is no build step. GitHub Pages serves these files as they are.
 
 ## Notes
 
-- Careers are saved on each player's own device. Use More, then Copy save code, to move one.
+- Careers are saved on each player's own device. Use Settings, then Copy save code, to move one.
 - Not connected with any league or club. Attributes, ratings, injuries, transfers and money are made up.
