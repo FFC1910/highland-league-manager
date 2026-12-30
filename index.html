@@ -129,6 +129,12 @@ textarea,input[type=text],select{width:100%;padding:11px;border:1px solid var(--
 #mtabs .seg{margin:7px 0 2px;gap:4px}#mtabs .seg button{min-height:38px;padding:4px 9px;font-size:14px}
 #feed div{padding:6px 0;grid-template-columns:32px 1fr;font-size:14.5px;line-height:1.32}#feed div.goal{font-size:16px}
 </style>
+<style>/* half time: the team talk stands out and the rest steps back */
+#match.ht #mctl{border:2px solid #ffe14d;border-radius:12px;background:#26240f;padding:12px;margin:12px 0;animation:htp .9s ease-in-out 3}
+#mctl h2{margin:0 0 10px;font-size:19px;line-height:1.25;color:#ffe14d;text-align:center;text-wrap:balance}
+#match.ht #mctl .btn{min-height:50px}#match.ht #mctl .btn:not(.go){background:none;border:2px solid #ffe14d;color:#ffe14d}
+#mtick,#mst,#mtabs,#mbody,#feed{transition:opacity .3s}#match.ht :is(#mtick,#mst,#mtabs,#mbody,#feed){opacity:.6}
+@keyframes htp{50%{box-shadow:0 0 0 7px #ffe14d55}}</style>
 <div id="match" hidden><div class="wrap"><div class="sc" id="msc"></div><div class="mrow"><div id="mview"></div><div id="mclock"></div><div id="msnd"></div></div><div id="mscor"></div><div id="mstage"><canvas id="cv" role="img" aria-label="Match in progress"></canvas><div id="mflash" role="status" hidden></div></div><div id="tbar" hidden><p id="tline" aria-live="polite"></p></div><div id="mtick"></div><div id="mctl"></div><div id="mpan"></div><div id="mst"></div><div id="mtabs"></div><div id="mbody"></div><div id="feed"></div></div></div>
 <div id="sheet" hidden role="dialog" aria-modal="true"><div id="sheetin"></div></div><div id="toast" hidden role="status"></div>
 
@@ -738,8 +744,8 @@ function feed(e){const d=document.createElement('div');if(e.k==='goal')d.classNa
 /* only touches what changed, so buttons stay tappable and nothing flickers */
 const put=(i,t)=>{const e=$(i);if(e&&e.textContent!==String(t))e.textContent=t};
 function mdraw(){const v=M.see;mbody();put('mres',v.h+'–'+v.a);put('mclock',M.ph===3?'Full time':M.ph===1?'Half time':M.min+"'");[0,1].forEach(i=>{put('sa'+i,(i?v.on:v.sh)[0]);put('sb'+i,(i?v.on:v.sh)[1])});
- const k=[M.ph===2?0:M.ph,paused,fast].join();if($('mctl').dataset.k===k)return;$('mctl').dataset.k=k;
- $('mctl').innerHTML=M.ph===3?`<button class="btn go" data-a="ft" style="width:100%">Finish and see the results</button>`:M.ph===1?`<p style="margin:0 0 6px;font-size:15px">What do you tell them at half time?</p><div class="row four" style="grid-template-columns:1.25fr 1.1fr 1fr"><button class="btn" data-a="talk" data-v="fire">Demand more</button><button class="btn" data-a="talk" data-v="calm">Keep calm</button><button class="btn" data-a="mch" aria-label="Make changes">Changes</button></div>`:`<div class="row four"><button class="btn" data-a="pause">${paused?'Play':'Pause'}</button><button class="btn" data-a="speed">${fast?'Slower':'Faster'}</button><button class="btn" data-a="mch" aria-label="Make changes">Changes</button><button class="btn" data-a="skip" aria-label="Skip to end">Skip</button></div>`}
+ const k=[M.ph===2?0:M.ph,paused,fast].join();if($('mctl').dataset.k===k)return;$('mctl').dataset.k=k;const ht=M.ph===1;if($('match').classList.contains('ht')!==ht){$('match').classList.toggle('ht',ht);$('mtick')[ht?'before':'after']($('mctl'))}
+ $('mctl').innerHTML=M.ph===3?`<button class="btn go" data-a="ft" style="width:100%">Finish and see the results</button>`:M.ph===1?`<h2>What do you tell them at half time?</h2><div class="row four" style="grid-template-columns:1.25fr 1.1fr 1fr"><button class="btn go" data-a="talk" data-v="fire">Demand more</button><button class="btn go" data-a="talk" data-v="calm">Keep calm</button><button class="btn" data-a="mch" aria-label="Make changes">Changes</button></div>`:`<div class="row four"><button class="btn" data-a="pause">${paused?'Play':'Pause'}</button><button class="btn" data-a="speed">${fast?'Slower':'Faster'}</button><button class="btn" data-a="mch" aria-label="Make changes">Changes</button><button class="btn" data-a="skip" aria-label="Skip to end">Skip</button></div>`}
 function show(e){feed(e);chant(e);if(e.k==='goal')flash(e);if(e.k==='goal')M.see.sc.push({s:e.s===M.h?'h':'a',n:S.P[e.x.p]?.n||'',m:e.m});const i=e.s===M.h?0:1;if(e.k==='goal'||e.k==='shot'){M.see.sh[i]++;if(e.x.r!=='miss')M.see.on[i]++;if(e.k==='goal')i?M.see.a++:M.see.h++}mdraw()}
 /* the other grounds play the same minute; their goals show on the ticker */
 function others(quiet){for(const o of M.oth)for(const e of step(o))if(e.k==='goal'){o.nw=M.min;if(!quiet){const p=S.P[e.x.p],b=document.createElement('b');b.textContent=`${C[o.h.id].n} ${o.gh}–${o.ga} ${C[o.a.id].n}`;$('mtick').replaceChildren('Latest: ',b,` (${last(p.n)} ${o.min}')`)}}}
