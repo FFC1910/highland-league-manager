@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
-<title>Highland League manager</title>
+<title>Highland League Manager</title>
 <meta name="claude:search" content="A football management game set in the Scottish Highland League. Pick one of 18 clubs with their real squads, choose the team and tactics, rename and sign players, and play a full season with the league, League Cup, Scottish Cup and regional cups, watching live matches on a 2D pitch or as text commentary, with player attributes out of 20, match ratings and latest scores. Clean modern look that takes on the chosen club's colours. Also known as a football manager sim or soccer management game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Manage a Highland League football club: pick the team, play matches live and chase the league and the cups.">
 <meta name="theme-color" content="#1d5a66"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HL Manager"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta property="og:title" content="Highland League manager"><meta property="og:description" content="Pick a club. Pick a team. Win the league."><meta property="og:type" content="website"><meta property="og:url" content="https://ffc1910.github.io/highland-league-manager/"><meta property="og:image" content="https://ffc1910.github.io/highland-league-manager/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Highland League Manager"><meta property="og:description" content="Pick a club. Pick a team. Win the league."><meta property="og:type" content="website"><meta property="og:url" content="https://ffc1910.github.io/highland-league-manager/"><meta property="og:image" content="https://ffc1910.github.io/highland-league-manager/share.png"><meta name="twitter:card" content="summary_large_image">
 <style>@font-face{font-family:Archivo;src:url(archivo-ext.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2212}
 #inst{background:#ffffff14;border:1px solid #ffffff30;border-radius:12px;padding:14px 16px;margin-top:22px;max-width:620px}#inst h2{font-size:19px;margin:0 0 6px}#inst p{margin:0;font-size:15px}#inst .btn{background:#fff;color:#111;border:0;margin-top:12px}</style>
@@ -36,9 +36,22 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .peg svg{width:88px;height:88px;display:block;margin:4px auto 6px;transform-origin:50% 0;transition:transform .25s}.peg:hover svg{transform:rotate(-4deg)}
 #resume .btn{background:#f6d23a;color:#111;border:0;margin-top:18px}
 </style>
+<style>
+#title{position:relative;height:100vh;height:100dvh;min-height:330px;overflow:hidden;background:#1a4f33;color:#fff}
+#tcv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tmenu{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 24px}
+.tb{width:100%;max-width:300px;min-height:52px;padding:8px 18px 10px;text-align:center;font-weight:900;font-stretch:115%;font-size:19px;line-height:1.15;background:#f4f6f2;color:#111;box-shadow:0 -4px #07181f,0 4px #07181f,-4px 0 #07181f,4px 0 #07181f,inset 0 -5px #b9c6c2}
+.tb.go{background:#ffe14d;box-shadow:0 -4px #07181f,0 4px #07181f,-4px 0 #07181f,4px 0 #07181f,inset 0 -5px #d99a1f}.tb:active{padding:11px 18px 7px;box-shadow:0 -4px #07181f,0 4px #07181f,-4px 0 #07181f,4px 0 #07181f}
+.tb small{display:block;font-size:14px;font-weight:650;font-stretch:100%}.tl{min-height:44px;padding:0 12px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#title :focus-visible{outline:3px solid #fff;outline-offset:7px}
+@media (orientation:landscape) and (max-height:900px),(min-width:900px){#tmenu{flex-direction:row;justify-content:center;gap:22px}.tb{max-width:250px}}
+</style>
+<main id="title" hidden><h1 class="vh">Highland League Manager</h1><canvas id="tcv" role="img" aria-label="Pixel-art scene of a floodlit Highland football ground at dusk, with a player from each of the eighteen clubs on the pitch"></canvas><div id="tmenu"></div></main>
+
 <main id="start" hidden><div class="wrap">
-<h1>Highland League manager</h1>
-<p>Eighteen shirts on the pegs. Pick the one you want to manage.</p>
+<h1>Pick your club</h1>
+<p>Eighteen shirts on the pegs. Take the one you want to manage.</p>
 <div id="resume"></div><div id="inst" hidden><h2>Add it to your phone</h2><p id="insth"></p><button class="btn" id="instb" hidden>Add the game</button></div><div id="pegs"></div>
 <p class="sm" style="margin-top:30px">Unofficial fan game. The squads are real, but attributes, ratings, injuries, transfers and money are made up.</p>
 </div></main>
@@ -155,11 +168,11 @@ let user=sget('hlm.squads.v1')||{};           // {clubId:{t:"text",a,b,k}}
 const kit=id=>({...C[id],...(user[id]?.a?{a:user[id].a,b:user[id].b,k:user[id].k}:{})});
 let uid=0;
 function shirt(id){const c=kit(id),u='s'+(++uid),P='M30 10 L42 6 Q50 14 58 6 L70 10 L92 28 L80 44 L72 38 L72 92 L28 92 L28 38 L20 44 L8 28Z';
- let d='';if(c.k==='stripes')for(let x=34;x<72;x+=16)d+=`<rect x="${x}" width="8" height="100" fill="${c.b}"/>`;
+ let d='';if(c.k==='stripes')for(let n=1;n<7;n+=2)d+=`<rect x="${(28+n*44/7).toFixed(2)}" width="6.29" height="100" fill="${c.b}"/>`;
  if(c.k==='hoops')for(let y=22;y<92;y+=20)d+=`<rect y="${y}" width="100" height="10" fill="${c.b}"/>`;
  if(c.k==='band')d=`<rect y="42" width="100" height="16" fill="${c.b}"/>`;
  if(c.k==='sleeves')d=`<path d="M30 6 L28 46 L0 50 L0 20Z M70 6 L72 46 L100 50 L100 20Z" fill="${c.b}"/>`;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${u}"><path d="${P}"/></clipPath><g clip-path="url(#${u})"><rect width="100" height="100" fill="${c.a}"/>${d}<path d="M58 0H100V100H64Q70 50 58 0Z" fill="#000" opacity=".13"/></g><path d="M42 6Q50 14 58 6L56 5Q50 9 44 5Z" fill="${c.b}"/><path d="${P}" fill="none" stroke="#0006" stroke-width="1.5"/></svg>`}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${u}"><path d="${P}"/></clipPath><g clip-path="url(#${u})"><rect width="100" height="100" fill="${c.a}"/>${d}<path d="M0 0H34Q31 50 34 100H0ZM100 0H66Q69 50 66 100H100Z" fill="#000" opacity=".07"/></g><path d="M42 6Q50 14 58 6L56 5Q50 9 44 5Z" fill="${c.b}"/><path d="${P}" fill="none" stroke="#0006" stroke-width="1.5"/></svg>`}
 function miles(a,b){a=C[a];b=C[b];const I={x:-4.22,y:57.48},d=(p,q)=>Math.hypot((p.x-q.x)*37,(p.y-q.y)*69);const m=!!a.north!==!!b.north?d(a,I)+d(I,b):d(a,b);return Math.round(m*1.3/5)*5||5}
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
 function sheet(h){$('sheetin').innerHTML=h;$('sheet').hidden=false;$('sheetin').scrollTop=0;$('sheetin').querySelector('button,select')?.focus()}
@@ -455,7 +468,7 @@ function newEv(){return{i:ri(0,EV.length-1)}}
 /* ---------- VIEWS ---------- */
 let tab='home',sel=null,sqv='status',lead='g';
 function theme(){const r=document.documentElement.style;let c='#1d5a66',d='#ffffff';if(S){const k=kit(S.me);[c,d]=lum(k.a)>.8?[k.b,k.a]:[k.a,k.b]}r.setProperty('--c',c);r.setProperty('--on',lum(c)>.55?'#111':'#fff');r.setProperty('--c2',d);r.setProperty('--on2',lum(d)>.45?'#111':'#fff')}
-function start(){$('game').hidden=true;$('start').hidden=false;$('resume').innerHTML=S&&!S.sacked?`<button class="btn" data-a="resume">Carry on with ${esc(C[S.me].n)}</button>`:'';$('pegs').innerHTML=CLUBS.map(c=>`<button class="peg" data-a="club" data-v="${c.id}">${shirt(c.id)}${esc(c.n)}</button>`).join('')}
+function start(){$('title').hidden=true;$('game').hidden=true;$('start').hidden=false;$('resume').innerHTML=S&&!S.sacked?`<button class="btn" data-a="resume">Carry on with ${esc(C[S.me].n)}</button>`:'';$('pegs').innerHTML=CLUBS.map(c=>`<button class="peg" data-a="club" data-v="${c.id}">${shirt(c.id)}${esc(c.n)}</button>`).join('')}
 function hero(){const c=cur(),f=c.f,t=table(),pos=t.findIndex(r=>r.id===S.me)+1;let h=`<div class="wrap"><div class="row sp top"><h1>${esc(C[S.me].n)}</h1><span>${S.tab[S.me].p?ord(pos)+', ':''}${S.tab[S.me].pts} pts &nbsp; ${gbp(S.money)}</span></div>`;
  if(S.sacked)h+=`<div class="fix" style="display:block"><b>The board has let you go</b></div><p style="margin:0 auto 16px;text-align:center">Confidence ran out. There are 17 other clubs in this league.</p><button class="btn" data-a="pegs">Find another club</button>`;
  else if(S.done)h+=`<div class="fix"><span>${shirt(S.end.champ)}</span><i>1st</i><span><b>${esc(C[S.end.champ].n)}</b>${S.year}–${String(S.year+1).slice(2)} champions</span></div><p style="margin:0 auto 16px;text-align:center">You finished ${ord(S.end.pos)}. The board wanted ${ord(S.target)} or better.${S.won?.length?' You won the '+S.won.join(' and the ')+'!':''}</p><button class="btn" data-a="next">Start next season</button>`;
@@ -492,8 +505,8 @@ club(){const w=S.sq[S.me].reduce((t,i)=>t+wage(S.P[i]),0),l=S.mk.map(i=>S.P[i]).
  <section><h2>Sell a player</h2>${S.sq[S.me].map(i=>S.P[i]).sort((a,b)=>b.r-a.r).map(p=>`<button class="li" data-a="sell" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}</span><span>${gbp(val(p)*.7)}</span><b>${p.r}</b></button>`).join('')}</section>`},
 more(){return`<section><h2>Squads and kits</h2><p>Every club starts with its real squad. Change a player, set a rating or correct a shirt here.</p><button class="btn go" data-a="edit" data-v="${S.me}">Edit squads and kits</button>${S.rs?'':'<p style="margin-top:14px">This career began before the real squads were added. Take a new job under Change club to play with them.</p>'}</section>
  <section><h2>Your career</h2>${S.hist.length?`<table><tbody>${S.hist.map(h=>`<tr><td class="n">${h.y}–${String(h.y+1).slice(2)}, ${esc(C[h.club].n)}</td><td>${ord(h.pos)}${h.won?.length?', '+h.won.map(esc).join(', '):h.cup?', League Cup':''}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Finished seasons will be listed here.</p>'}</section>
- <section><h2>Save</h2><p>The game saves itself in this browser after every match. To move to another device, copy your save code and paste it there.</p><div class="row"><button class="btn" data-a="copysave">Copy save code</button><button class="btn" data-a="loadsave">Paste a save code</button><button class="btn" data-a="pegs">Change club</button></div></section><p class="mute sm">Unofficial fan game, not connected with the Highland League or any club. Highland League squads are from FotMob and Fraserburgh FC, autumn to December 2026, and may be out of date. Cup opponents from other leagues have made-up players. Ratings, injuries, transfers and money are invented. Champions stay in the league in this version, and there is no relegation. Attributes are made up too, and you can edit them on any player's page. Fraserburgh players are ranked by first-team appearances in 2026–27, up to late December, with a few placed by hand.</p>`}};
-function draw(){if(!S)return start();$('start').hidden=true;$('game').hidden=false;theme();hero();$('nav').innerHTML=[['home','Home'],['team','Team'],['league','League'],['club','Transfers'],['more','More']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${k===tab}">${l}</button>`).join('');$('view').innerHTML=V[tab]()}
+ <section><h2>Save</h2><p>The game saves itself in this browser after every match. To move to another device, copy your save code and paste it there.</p><div class="row"><button class="btn" data-a="copysave">Copy save code</button><button class="btn" data-a="loadsave">Paste a save code</button><button class="btn" data-a="pegs">Change club</button><button class="btn" data-a="title">Title screen</button></div></section><p class="mute sm">Unofficial fan game, not connected with the Highland League or any club. Highland League squads are from FotMob and Fraserburgh FC, autumn to December 2026, and may be out of date. Cup opponents from other leagues have made-up players. Ratings, injuries, transfers and money are invented. Champions stay in the league in this version, and there is no relegation. Attributes are made up too, and you can edit them on any player's page. Fraserburgh players are ranked by first-team appearances in 2026–27, up to late December, with a few placed by hand.</p>`}};
+function draw(){if(!S)return title();$('title').hidden=true;$('start').hidden=true;$('game').hidden=false;theme();hero();$('nav').innerHTML=[['home','Home'],['team','Team'],['league','League'],['club','Transfers'],['more','More']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${k===tab}">${l}</button>`).join('');$('view').innerHTML=V[tab]()}
 
 /* ---------- LIVE MATCH ----------
  The engine (step) decides what happens each minute. The field (F) acts it out: agents steer smoothly
@@ -634,7 +647,7 @@ const askSheet=(h,b,a,v,l)=>sheet(`<h2>${h}</h2><p>${b}</p><div class="row"><but
 const close=()=>$('sheet').hidden=true,owner=i=>Object.keys(S.sq).find(c=>S.sq[c].includes(i));
 const A={
 club(v){const c=C[v];askSheet(esc(c.n),`${esc(c.g)}, capacity ${c.cap.toLocaleString('en-GB')}. ${c.s>=65?'Expected to challenge for the title.':c.s>=60?'A top-half side with ambition.':c.s>=56?'Mid-table, and it won\'t be easy.':'A real test. Staying off the bottom would be an achievement.'} Cups: League Cup, ${CK.filter(q=>plays(q,v)).map(q=>CU[q].n).join(', ')}.${S&&!S.sacked?' This replaces your current career.':''}`,'begin',v,'Take the job')},
-begin(v){close();newGame(v);scrollTo(0,0)},resume(){draw()},pegs(){start();scrollTo(0,0)},tab(v){tab=v;sel=null;draw()},play,skipwk(){finish(null);draw()},next:nextSeason,close,
+begin(v){close();newGame(v);scrollTo(0,0)},resume(){draw();scrollTo(0,0)},title(){title();scrollTo(0,0)},pegs(){start();scrollTo(0,0)},tab(v){tab=v;sel=null;draw()},play,skipwk(){finish(null);draw()},next:nextSeason,close,
 ev(v){S.ev.r=EV[S.ev.i].o[v][1]();save();draw()},auto(){S.xi=auto(S.me,S.form);sel=null;save();draw()},
 form(v){S.form=v;S.xi=auto(S.me,v);sel=null;save();draw()},ment(v){S.ment=+v;save();draw()},style(v){S.style=v;save();draw()},train(v){S.train=v;save();draw()},
 sel(v){const i=v[0]==='x'?v:+v;if(sel==null){sel=i;return draw()}if(sel!==i){const k=z=>typeof z==='string'?+z.slice(1):S.xi.indexOf(z),a=k(sel),b=k(i),pa=typeof sel==='string'?null:sel,pb=typeof i==='string'?null:i;if(a<0&&b<0){sel=i;return draw()}const inn=[a<0?pa:null,b<0?pb:null].find(Boolean);if(inn&&!avail(S.P[inn])){toast(S.P[inn].n+' is not available');sel=null;return draw()}if(a>=0)S.xi[a]=pb;if(b>=0)S.xi[b]=pa;save()}sel=null;draw()},
@@ -660,9 +673,78 @@ const fixUser=()=>{for(const k in user){const u=user[k],hx=/^#[0-9a-f]{6}$/i;if(
 const clean=s=>{for(const p of Object.values(s.P)){for(const k of['id','r','age','fit','mor','g','ap','y','out','ban'])p[k]=+p[k]||0;if(Array.isArray(p.t)&&p.t.length===12)p.t=p.t.map(v=>cl(Math.round(+v)||1,1,20));else delete p.t;if(p.rn!=null){for(const k of['as','rs','rn','mom'])p[k]=+p[k]||0;p.fm=(Array.isArray(p.fm)?p.fm:[]).map(v=>+v||0).slice(-5)}p.n=String(p.n).slice(0,40);if(p.o)p.o=String(p.o).slice(0,40);if(!POS.includes(p.p))p.p='M'}for(const k of['money','conf','year','season','week','target'])s[k]=+s[k]||0;const okId=i=>i==null||!!C[i];if(s.cups&&(typeof s.cups!=='object'||!Object.entries(s.cups).every(([c,x])=>CU[c]&&x.wk?.length===CU[c].wk.length&&x.ties.flat().every(okId)&&okId(x.win)&&x.log.every(l=>l.res.every(r=>okId(r.h)&&okId(r.a))))||(s.md&&!s.cups[s.md.c]))){delete s.cups;s.md=null}return s};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v);else if(e.target===$('sheet'))close()});
 document.addEventListener('change',e=>{if(e.target.id==='ec')editor(e.target.value);if(['ea','eb','ek'].includes(e.target.id)){const v=$('ec').value,o=user[v];user[v]={a:$('ea').value,b:$('eb').value,k:$('ek').value};$('eprev').innerHTML=shirt(v);if(o)user[v]=o;else delete user[v]}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!$('title').hidden&&$('sheet').hidden&&document.activeElement===document.body)$('tmenu').querySelector('button').click()});
+/* ---------- TITLE SCREEN ----------
+   One small pixel canvas, scaled up. Two still layers (floodlights off and on) plus one player keeping the ball up. */
+const GL={H:[14,[[0,0,4,16],[10,0,4,16],[4,6,6,4]],[]],I:[4,[[0,0,4,16]],[]],
+ G:[14,[[0,0,4,16],[4,0,10,4],[4,12,6,4],[10,8,4,8],[7,7,7,3]],[[0,0,2,1],[0,1,1,1],[0,15,2,1],[0,14,1,1],[12,0,2,1],[13,1,1,1]]],
+ L:[11,[[0,0,4,16],[4,12,7,4]],[]],A:[14,[[0,0,4,16],[10,0,4,16],[4,0,6,4],[4,8,6,4]],[[0,0,3,1],[0,1,2,1],[0,2,1,1],[11,0,3,1],[12,1,2,1],[13,2,1,1]]],
+ N:[14,[[0,0,4,16],[10,0,4,16],[4,2,2,5],[6,5,2,5],[8,8,2,5]],[]],
+ D:[14,[[0,0,4,16],[4,0,8,4],[4,12,8,4],[10,1,4,14]],[[12,0,2,1],[13,1,1,1],[12,15,2,1],[13,14,1,1]]],
+ E:[12,[[0,0,4,16],[4,0,8,4],[4,6,7,4],[4,12,8,4]],[]],U:[14,[[0,0,4,16],[10,0,4,16],[4,12,6,4]],[[0,15,2,1],[0,14,1,1],[12,15,2,1],[13,14,1,1]]],
+ M:[17,[[0,0,4,16],[13,0,4,16],[4,1,2,5],[6,3,2,5],[8,5,1,5],[9,3,2,5],[11,1,2,5]],[]],
+ R:[14,[[0,0,4,16],[4,0,8,4],[10,1,4,7],[4,7,8,3],[7,10,4,2],[8,11,4,2],[9,13,4,1],[10,14,4,2]],[[12,0,2,1],[13,1,1,1],[13,7,1,1]]]};
+const MAN='..hhhhhhh..|..hhhhhhh..|..hsssssh..|..sessses..|..sssssss..|....sss....|.aaAAAAAaa.|aaaAAAAAaaa|aa.AAAAA.aa|aa.AAAAA.aa|s..AAAAA..s|...ppppp...|...ppppp...|...pp.pp...|...ss.ss...|...kk.kk...|..bbb.bbb..'.split('|');
+const TS={k:3,W:0,H:0,off:null,on:null,t0:0,raf:0,last:-1,who:'fra',jx:0,jy:0};
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function man(q,x,y,id,kick){const c=kit(id),h=hash(id),hair=['#2b1a12','#5a3317','#c98f3b','#8a2f16','#16130f'][h%5],skin=['#f2c79c','#e8b184','#f4d2ae','#a86b43'][h%7%4],sh=c.k==='stripes'||c.k==='hoops'?c.a:c.b,so=c.a;
+ q.fillStyle='#0b2a1c';q.fillRect(x+1,y+16,10,2);
+ MAN.forEach((r,j)=>{for(let i=0;i<11;i++){let z=r[i],f=null,yy=y+j,xx=x+i;if(z==='.')continue;if(kick&&i>5&&j>13){yy-=2;xx+=1}
+  if(z==='h')f=hair;else if(z==='s')f=skin;else if(z==='e')f='#1b1410';else if(z==='A')f=c.k==='stripes'?(i%2?c.b:c.a):c.k==='hoops'?(j%2?c.b:c.a):c.k==='band'&&(j===8||j===9)?c.b:c.a;
+  else if(z==='a')f=c.k==='sleeves'?c.b:c.k==='hoops'?(j%2?c.b:c.a):c.a;else if(z==='p')f=sh;else if(z==='k')f=so;else f='#15171a';
+  q.fillStyle=f;q.fillRect(xx,yy,1,1)}})}
+function word(q,s,x,y,on){const px=[];for(const ch of s){if(ch===' '){x+=8;continue}const[w,add,cut]=GL[ch];for(let j=0;j<16;j++)for(let i=0;i<w;i++){const hit=r=>i>=r[0]&&i<r[0]+r[2]&&j>=r[1]&&j<r[1]+r[3];if(add.some(hit)&&!cut.some(hit))px.push([x+i,y+j,j])}x+=w+2}
+ q.fillStyle='#07181f';for(const[a,b]of px)q.fillRect(a-1,b-1,3,6);
+ q.fillStyle=on?'#a3611f':'#24454e';for(const[a,b]of px)q.fillRect(a,b,1,4);
+ const g=on?['#ffffff','#fff6c4','#ffe14d','#f6bd2f']:['#86a6ab','#7a9ba1','#6d8f96','#61838a'];for(const[a,b,j]of px){q.fillStyle=g[j<4?0:j<8?1:j<12?2:3];q.fillRect(a,b,1,1)}}
+const wide=s=>[...s].reduce((n,c)=>n+(c===' '?8:GL[c][0]+2),-2);
+function scene(on,menuH){const{W,H}=TS,e=document.createElement('canvas');e.width=W;e.height=H;const q=e.getContext('2d'),R1=(n=>()=>(n=(n*16807)%2147483647)/2147483647)(1885),box=(x,y,w,h,f)=>{q.fillStyle=f;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ const tall=W<232,lines=tall?['HIGHLAND','LEAGUE','MANAGER']:['HIGHLAND LEAGUE','MANAGER'],ty=Math.max(9,Math.round(H*(tall?.075:.06))),te=ty+lines.length*21,hz=Math.round(Math.max(te+(tall?34:40),H*(tall?.5:.53)));
+ /* sky, dithered */
+ const sky=on?['#0a1c2e','#0f3040','#164853','#1d5a66','#4d8a80','#a9b884','#f3d27a']:['#0a1826','#0d2836','#123b47','#174c58','#3a716d','#87966f','#d0b26a'];
+ for(let y=0;y<hz;y++)for(let x=0;x<W;x++){const v=Math.pow(y/hz,1.25)*(sky.length-1),i=Math.min(sky.length-1,Math.floor(v+BAY[(y&3)*4+(x&3)]/16));q.fillStyle=sky[i];q.fillRect(x,y,1,1)}
+ for(let i=0;i<W*.22;i++){const x=R1()*W|0,y=R1()*hz*.5|0;box(x,y,1,1,i%4?'#6f97a0':'#e9f3ee')}
+ /* hills: far ridge with snow, then two darker ones */
+ const ridge=(pts,amp,base)=>x=>{const u=x/W*(pts.length-1),i=Math.min(pts.length-2,Math.floor(u)),f=u-i;return[Math.round(base-amp*(pts[i]+(pts[i+1]-pts[i])*f)),pts[i+1]>pts[i]]};
+ const room=hz-te,far=ridge([.35,.62,.5,.95,.7,.8,.42,.58,.3],room*.78,hz-6),mid=ridge([.7,.45,.55,.3,.42,.25,.5,.66,.85],room*.42,hz-4),near=ridge([.5,.3,.2,.12,.1,.16,.26,.36,.55],room*.36,hz-2);
+ for(let x=0;x<W;x++){const n=R1();const[f0,up]=far(x),f=f0-(n<.3?1:0),snow=Math.max(0,hz-6-room*.42-f)*(.55+n*.45);
+  for(let y=f;y<hz;y++)box(x,y,1,1,y-f<snow?(up?'#7fa9b1':'#e4efec'):up?'#2b6470':'#357480');
+  const m=mid(x)[0];box(x,m-(n>.7?1:0),1,hz-m+1,'#1b4a55');const p=near(x)[0],tr=[0,2,4,2][(x+(x>>3))%4]+(n>.6?1:0);box(x,p-tr,1,hz-p+tr,'#0f323b')}
+ /* pitch */
+ const g1=on?'#3a9a52':'#1f5a3a',g2=on?'#2f8746':'#1a4f33',ln=on?'#eef7ea':'#86a894';for(let y=hz,b=4,i=0;y<H;i++){box(0,y,W,b,i%2?g1:g2);y+=b;b=Math.ceil(b*1.28)}
+ const mb=H-menuH,cx=W>>1,cy=Math.round((hz+8+mb)/2)+2,rx=Math.min(W*.34,64),ry=Math.max(9,(mb-hz)*.27);box(0,hz+5,W,1,ln);box(cx,hz+5,1,mb-hz,ln);
+ for(let a=0;a<6.283;a+=.012)box(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,1,1,ln);
+ /* floodlights */
+ const fy=te+(tall?5:-14),lamps=(x0)=>{for(let y=fy+8;y<hz;y++){const s=Math.round((y-fy-8)/(hz-fy)*3)+1;box(x0-s,y,1,1,'#0a222a');box(x0+s,y,1,1,'#0a222a');const z=(y-fy)%(s*2+1);box(x0-s+z,y,1,1,'#16404a')}
+   if(on)for(let y=-26;y<34;y++)for(let x=-26;x<27;x++){const d=Math.hypot(x,y*1.05);if(d<26&&(1-d/26)*13>BAY[((y+fy+60)&3)*4+((x+x0+64)&3)]+1.5){const X=x0+x,Y=fy+4+y;if(Y<hz-19){q.globalAlpha=.42;box(X,Y,1,1,'#fff3b8');q.globalAlpha=1}}}
+   box(x0-7,fy-1,15,10,'#07181f');for(let r=0;r<3;r++)for(let c=0;c<5;c++)box(x0-6+c*3-(c>4?1:0),fy+r*3,2,2,on?'#fffbe0':'#4b686e')};
+ const lx=tall?12:Math.max(16,Math.round((W-wide(lines[0]))/4));lamps(lx);lamps(W-lx-1);
+ /* stand, crowd, rail and pie hut */
+ const cols=CLUBS.flatMap(c=>[kit(c.id).a,kit(c.id).b]),head=(x,y)=>{box(x,y,2,2,on?['#f2c79c','#e8b184','#c98f62'][R1()*3|0]:'#6f6a5e');box(x,y+2,2,2,on?cols[R1()*cols.length|0]:'#2c4048')};
+ const sw=Math.min(W*.5,120)|0,sx=(W-sw)/2|0,sy=hz-19;box(sx,sy,sw,19,'#0a222a');for(let r=0;r<3;r++)for(let x=sx+3+r%2;x<sx+sw-4;x+=3)if(R1()<.86)head(x,sy+6+r*4);
+ box(sx-3,sy,sw+6,1,on?'#dfe9e6':'#6f8f95');box(sx-3,sy+1,sw+6,3,on?'#b3482e':'#4c3a38');for(let x=sx-2;x<sx+sw+3;x+=3)box(x,sy+1,1,3,on?'#8f3522':'#3d2f2f');for(let x=sx;x<=sx+sw;x+=sw/4)box(x,sy+4,1,15,on?'#dfe9e6':'#5d7b81');
+ for(let x=1;x<W;x+=3)if((x<sx-4||x>sx+sw+3)&&R1()<.72)head(x,hz-6);
+ const hx=Math.min(W-22,sx+sw+Math.max(6,(W-sx-sw)*.32))|0;if(hx-sx-sw>=5){box(hx,hz-13,18,13,on?'#c99a63':'#4a4437');box(hx-1,hz-14,20,2,on?'#f4f6f2':'#7b9196');box(hx+3,hz-7,12,4,'#ffe48a');box(hx+7,hz-7,2,2,'#5a3317');box(hx+7,hz-5,2,2,'#f4f6f2')}
+ const bd=['#1d5a66','#f6d23a','#b3261e','#f4f6f2','#1f4fb5'];for(let x=0,i=0;x<W;x+=13,i++)box(x,hz-1,12,4,on?bd[i%5]:'#22424a');
+ lines.forEach((s,i)=>word(q,s,Math.round((W-wide(s))/2),ty+i*21,on));
+ /* one player from each club */
+ const ids=CLUBS.map(c=>c.id).filter(i=>i!==TS.who),area=mb-hz-6,rows=W>=18*14?1:2,per=18/rows,gap=Math.min(17,Math.floor((W-13)/(per-1))),x0=Math.round((W-gap*(per-1)-11)/2),mid2=per>>1;let n=0;
+ const feet=rows===1?[hz+Math.min(area-4,Math.max(24,area*.62))]:[hz+Math.max(20,Math.min(33,area*.4)),hz+Math.max(37,Math.min(70,area*.82))];
+ for(let r=0;r<rows;r++)for(let i=0;i<per;i++){const X=x0+i*gap,Y=Math.round(feet[r])-17;if(r===rows-1&&i===mid2){TS.jx=X;TS.jy=Y+2;continue}man(q,X,Y,ids[n++])}
+ if(!on){q.globalAlpha=.5;box(0,hz+4,W,H-hz-4,'#0a222a');q.globalAlpha=1}
+ return e}
+function tframe(ms){const c=$('tcv'),q=c.getContext('2d'),t=TS.still?9:(ms-TS.t0)/1000,on=t>1.15||(t>.55&&t<.68)||(t>.85&&t<.93);const u=(t%.86)/.86,kick=on&&(u<.12||u>.93);
+ q.drawImage(on?TS.on:TS.off,0,0);if(!on)q.globalAlpha=.55;man(q,TS.jx,TS.jy,TS.who,kick);q.globalAlpha=1;
+ const h=TS.still?.0:Math.round(17*4*u*(1-u)),bx=TS.jx+8,by=TS.jy+10-h;const sp=t*7&3;for(const[x,y,w,g,f]of[[1,0,4,6,0],[0,1,6,4,0],[1,1,4,4,1],[2,0,2,1,1],[2,5,2,1,2],[0,2,1,2,1],[5,2,1,2,2],[2,2,2,2,0],[[1,4,4,1][sp],[1,1,4,4][sp],1,1,0]]){q.fillStyle=['#15171a','#ffffff','#c4d0cc'][f];q.fillRect(bx+x,by+y,w,g)}}
+function tloop(ms){if($('title').hidden){TS.raf=0;return}if(!TS.t0)TS.t0=ms;const f=Math.floor(ms/50);if(f!==TS.last){TS.last=f;tframe(ms)}TS.raf=requestAnimationFrame(tloop)}
+function tsize(){if($('title').hidden)return;const b=$('title').getBoundingClientRect(),d=window.devicePixelRatio||1,c=$('tcv');TS.k=Math.max(1,Math.round(Math.min(b.width/130,b.height/200)*d)/d);TS.W=Math.ceil(b.width/TS.k);TS.H=Math.ceil(b.height/TS.k);c.width=TS.W;c.height=TS.H;c.style.width=TS.W*TS.k+'px';c.style.height=TS.H*TS.k+'px';
+ const mh=(b.bottom-$('tmenu').getBoundingClientRect().top)/TS.k+3;TS.off=scene(0,mh);TS.on=scene(1,mh);tframe(performance.now())}
+function title(){$('game').hidden=true;$('start').hidden=true;$('title').hidden=false;TS.who=S?S.me:pick(CLUBS).id;TS.still=matchMedia('(prefers-reduced-motion:reduce)').matches;let w='';if(S)w=S.sacked?'Between jobs':S.done?'Season finished':fd(cur().date).replace(/^\w+,? /,'');
+ $('tmenu').innerHTML=(S?`<button class="tb go" data-a="resume">Continue<small>${esc(C[S.me].n)}, ${w}</small></button>`:'')+`<button class="tb${S?'':' go'}" data-a="pegs">New career</button><button class="tl" data-a="loadsave">Load a save code</button>`;TS.t0=0;TS.last=-1;tsize();if(TS.still)return;if(!TS.raf)TS.raf=requestAnimationFrame(tloop)}
+addEventListener('resize',tsize);
+
 /* ---------- BOOT ---------- */
-fixUser();const boot=d=>{const s=d?.S||sget('hlm.save.v1');if(s?.v===1){S=up(s);theme();draw()}else start()};
+fixUser();const boot=d=>{const s=d?.S||sget('hlm.save.v1');if(s?.v===1){S=up(s);theme()}if(S&&d?.S)draw();else title()};
 window.claude?.hot?.snapshot?.(()=>({S:sget('hlm.save.v1')||S}));if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
 }
 </script>

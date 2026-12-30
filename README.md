@@ -1,4 +1,4 @@
-# Highland League manager
+# Highland League Manager
 
 An unofficial football management game set in the Highland League. It runs in the browser and can be added to a phone's home screen.
 
