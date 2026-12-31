@@ -299,8 +299,8 @@ let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearT
 function sheet(h){$('sheetin').innerHTML=h;$('sheet').hidden=false;$('sheetin').scrollTop=0;$('sheetin').querySelector('button,select')?.focus()}
 
 /* ---------- PLAYERS ---------- */
-const FN='Ross,Callum,Scott,Lewis,Jamie,Greg,Ryan,Fraser,Craig,Liam,Kyle,Connor,Angus,Finlay,Rory,Murray,Blair,Euan,Cameron,Struan,Innes,Magnus,Logan,Keir,Harris'.split(','),
-LN='Buchan,Duthie,Noble,Whyte,Strachan,Cowie,Watt,Ritchie,Geddes,Mair,Sutherland,Mackay,Gunn,Munro,Farquhar,Milne,Rennie,Slater,Smart,Findlay,Cruickshank,Leith,Tait,Bruce,Cardno,Lovie,Summers,Gordon,Grant,Ogston,Skene,Birnie,Wiseman,Coull,Fyfe'.split(',');
+const FN='Ross,Callum,Scott,Lewis,Jamie,Greg,Ryan,Fraser,Craig,Liam,Kyle,Connor,Angus,Finlay,Rory,Murray,Blair,Euan,Cameron,Struan,Innes,Magnus,Logan,Keir,Harris,Aaron,Adam,Aidan,Alasdair,Andrew,Archie,Ben,Brodie,Calum,Daniel,David,Declan,Dylan,Ewan,Gavin,Gregor,Hamish,Iain,Jack,Jake,Josh,Kieran,Lachlan,Luke,Mark,Matthew,Max,Michael,Nathan,Neil,Owen,Reece,Robbie,Rohan,Ruaridh,Sam,Sandy,Sean,Shaun,Stuart,Taylor,Tom'.split(','),
+LN='Buchan,Duthie,Noble,Whyte,Strachan,Cowie,Watt,Ritchie,Geddes,Mair,Sutherland,Mackay,Gunn,Munro,Farquhar,Milne,Rennie,Slater,Smart,Findlay,Cruickshank,Leith,Tait,Bruce,Cardno,Lovie,Summers,Gordon,Grant,Ogston,Skene,Birnie,Wiseman,Coull,Fyfe,Adamson,Aitken,Allan,Anderson,Baird,Barclay,Barr,Baxter,Bell,Bissett,Black,Boyd,Brodie,Burnett,Cairns,Campbell,Christie,Craigie,Crawford,Dalgarno,Davidson,Donald,Donaldson,Douglas,Drummond,Duncan,Dunbar,Elder,Esslemont,Ewen,Ferguson,Forbes,Forsyth,Fraser,Galloway,Gibb,Gray,Hay,Henderson,Imrie,Innes,Jaffray,Johnstone,Keith,Kerr,Laing,Lamont,Lawson,Lorimer,Lumsden,MacLeod,Main,Masson,McBain,McIntosh,McKenzie,McLaren,McRae,Michie,Mitchell,Moir,Morrison,Murdoch,Murray,Nicol,Ogilvie,Paterson,Petrie,Philip,Rae,Reid,Robertson,Rose,Ross,Scott,Shand,Sim,Stephen,Stewart,Stuart,Taylor,Thomson,Urquhart,Walker,Webster,Will,Wood,Yule'.split(',');
 /* ---------- ATTRIBUTES, 1 to 20 ---------- order never changes: saves store them as a plain list */
 const AK=['Handling','Tackling','Heading','Passing','Finishing','Creativity','Positioning','Pace','Stamina','Strength','Determination','Work rate'],AS=['Han','Tac','Hea','Pas','Fin','Cre','Pos','Pac','Sta','Str','Det','Wor'];
 /* this season's leading scorers and assist makers so far: [league goals, assists where known]. They finish or create better than their rating alone would give, and they cost more */
@@ -352,7 +352,7 @@ const WX={dry:{n:'Dry and still',b:0},breeze:{n:'Fresh breeze',b:0},rain:{n:'Ste
 function prep(){wxFor(dt(S.week).getMonth());
  splitNow();const k=S.cal[S.week];if(k&&k.c!=null){const al=S.cup.alive,to=[16,8,4,2,1][k.c],n=Math.max(0,al.length-to),q=k.c?shuf(al):al;S.cup.ties=[];for(let i=0;i<n*2;i+=2)S.cup.ties.push([q[i],q[i+1]])}}
 const mine=()=>{if(S.md)return S.cups[S.md.c].ties.find(t=>t.includes(S.me));const k=S.cal[S.week];if(!k)return null;return (k.c!=null?S.cup.ties:k.r!=null?S.rounds[k.r]||[]:[]).find(t=>t.includes(S.me))};
-const srt=(t,sp)=>Object.keys(t).map(id=>({id,...t[id]})).sort((a,b)=>(sp?(sp.includes(b.id)?1:0)-(sp.includes(a.id)?1:0):0)||b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||C[a.id].n.localeCompare(C[b.id].n)),table=()=>srt(S.tab,S.top6),tableOf=d=>d===S.dv[S.me]?table():srt(S.od[d].t,S.od[d].top6);
+const srt=(t,sp)=>Object.keys(t).map(id=>({id,...t[id]})).sort((a,b)=>(sp?(sp.includes(b.id)?1:0)-(sp.includes(a.id)?1:0):0)||b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||C[a.id].n.localeCompare(C[b.id].n)),table=()=>srt(S.tab,S.top6),tableOf=d=>d===S.dv[S.me]?table():S.od?.[d]?srt(S.od[d].t,S.od[d].top6):[];
 function rec([h,a],x,y,T=S.tab){const H=T[h],A=T[a];H.p++;A.p++;H.f+=x;H.a+=y;A.f+=y;A.a+=x;const o=(t,w)=>{t.form=(t.form+w).slice(-5);if(w==='W'){t.w++;t.pts+=3}else if(w==='D'){t.d++;t.pts++}else t.l++};o(H,x>y?'W':x<y?'L':'D');o(A,y>x?'W':y<x?'L':'D')}
 /* the transfer list: real players at other league clubs. Half are key men at smaller clubs who fancy a step up, and they cost a bit more. The rest are outside their club's strongest side. One per club at most, and only where there's cover, so nobody is stripped bare */
 /* the scout: once every four weeks he finds one man better than your weakest starter in a position, at a fee you can pay.
@@ -751,7 +751,8 @@ for(const l of EUL.split('\n')){const[k,t]=l.split('|');for(const q of t.split('
 /* made-up names that suit where a club is from */
 let NMC='';const NMG={es:['ES PT AD GI',"Mateo,Iker,Álvaro,Rubén,Dani,Hugo,Nuno,Tiago","Serrano,Molina,Vidal,Pascual,Ibarra,Fontes,Teixeira,Salgado"],fr:['FR BE',"Lucas,Théo,Maxime,Yanis,Jules,Bastien,Noah,Adrien","Lambert,Moreau,Girard,Diallo,Peeters,Renaud,Traoré,Claes"],it:['IT',"Matteo,Luca,Davide,Simone,Andrea,Nicolò,Pietro,Enrico","Ferri,Galli,Conte,Moretti,Rinaldi,Marchetti,Sala,Vitale"],de:['DE AT CH NL',"Jonas,Felix,Lukas,Tim,Niklas,Sven,Daan,Moritz","Brandt,Vogel,Keller,Huber,Lang,De Boer,Winkler,Steiner"],no:['NO DK SE FI',"Magnus,Emil,Anders,Oskar,Sander,Mikkel,Elias,Henrik","Berg,Lund,Nilsen,Holm,Dahl,Lindqvist,Strand,Solberg"],en:['EN',"Jack,Harry,Reece,Tyler,Marcus,Joe,Ben,Kieran","Turner,Walsh,Bennett,Hughes,Marsh,Cole,Foster,Wright"],gr:['GR CY AL',"Giorgos,Nikos,Dimitris,Kostas,Andreas,Stefanos,Petros,Christos","Papadakis,Ioannou,Nikolaidis,Georgiou,Pappas,Vasiliou,Economou,Christou"],tr:['TR AZ KZ IL GE AM',"Emre,Burak,Can,Kerem,Yusuf,Levan,Mert,Deniz","Aydın,Kaya,Demir,Şahin,Yıldız,Arslan,Koç,Aslan"]},
 NMS=["Marko,Ivan,Luka,Tomáš,Petr,Stefan,Jakub,Nikola","Novak,Horvat,Kovač,Petrov,Marković,Dvořák,Popescu,Zieliński"];
-const newname=()=>{if(!NMC)return pick(FN)+' '+pick(LN);const g=Object.values(NMG).find(g=>g[0].includes(NMC)),[f,l]=g?g.slice(1):NMS;return pick(f.split(','))+' '+pick(l.split(','))};
+/* nobody shares a name with a player already in the game, if it can be helped */
+const newname=()=>{if(!NMC){const used=S?.P?Object.values(S.P):[];let n;for(let k=0;k<12;k++){n=pick(FN)+' '+pick(LN);const[a,b]=n.split(' ');if(a!==b&&!used.some(p=>p.n===n))break}return n}const g=Object.values(NMG).find(g=>g[0].includes(NMC)),[f,l]=g?g.slice(1):NMS;return pick(f.split(','))+' '+pick(l.split(','))};
 
 /* ---------- THE PYRAMID ----------
  S.dv says which division every club is in, S.st how strong each has become. Your own division is played in full;
@@ -775,7 +776,7 @@ const splitR=l=>{const a=sched(l.slice(0,6),'x'),b=sched(l.slice(6),'x');return 
 const CWK=[6,13,20,27,38];
 function calOf(d){const n=inD(d).length,R=Math.min(39,d==='P'?38:'C12'.includes(d)?36:(n+n%2-1)*2),lc=!'PC12'.includes(d)&&R<=34,L=39-(lc?5:0),B=L-R,bl=new Set();for(let j=0;j<B;j++)bl.add(Math.floor((j+1)*L/(B+1)));const o=[];for(let w=0,r=0,k=0;w<39;w++){if(lc&&CWK.includes(w))o.push({c:CWK.indexOf(w)});else o.push(bl.has(k++)?{b:1}:{r:r++})}return o}
 const newOd=d=>{const o=shuf(inD(d));return{o,t:newTab(o),res:[]}};
-const sim2=(h,a)=>{const x=i=>C[i].s-(C[i].lg!=='X'&&(C[h].lg==='X'||C[a].lg==='X')?4:0),d=(x(h)-x(a))/20;return[pois(1.5*Math.exp(d)),pois(1.2*Math.exp(-d))]};
+const sim2=(h,a)=>{const x=i=>C[i].s-second(i)-(C[i].lg!=='X'&&(C[h].lg==='X'||C[a].lg==='X')?4:0),d=(x(h)-x(a))/20;return[pois(1.5*Math.exp(d)),pois(1.2*Math.exp(-d))]};
 function othersPlay(w=S.week){for(const d in S.od){const k=calOf(d)[w];if(k?.r==null)continue;const o=S.od[d];if(d==='P'&&k.r>=33&&!o.sp){const l=srt(o.t).map(r=>r.id);o.top6=l.slice(0,6);o.sp=splitR(l)}
  const m=d==='P'&&k.r>=33?o.sp[k.r-33]:sched(o.o,d)[k.r],q=[];for(const t of m||[]){const[x,y]=sim2(...t);rec(t,x,y,o.t);q.push(x,y)}o.res[k.r]=q}}
 /* the Premiership splits after 33 games */
@@ -849,6 +850,11 @@ function moves(){const T={},nd={},w=S.cups.po.w,put=(i,d)=>nd[i]=d,now=i=>nd[i]|
 function applyMoves(){const nd=S.end.mv,me=S.me;for(const i in S.dv){const s=C[i].s,u=nd[i]?tierOf(S.dv[i])-tierOf(nd[i]):0;let v=s+(u>0?2:u<0?-1.5:0)+bell()*.9+(BASE[i].s-s)*.12;if(i===me)v=(v+str(me))/2;S.st[i]=cl(Math.round(v*10)/10,46,93)}
  Object.assign(S.dv,nd);for(const i in S.dv)if(tierOf(S.dv[i])>5&&!C[i].res&&!S.lic[i]&&R()<(S.nolic?.includes(i)?.5:.05))S.lic[i]=1;setLG();clearGuests()}
 function fillLeague(){for(const i of LG)need(i)}
+/* every summer the other clubs in your league do their own business: one that has slipped below its standing signs a few, one that has outgrown it loses its best, and nobody starts short of keepers or cover */
+function rebuild(){const t5=lvl()>4;for(const c of LG){if(c===S.me||!S.sq[c])continue;const q=()=>S.sq[c].map(i=>S.P[i]).sort((a,b)=>b.r-a.r),out=(p,r,a)=>{S.sq[c]=S.sq[c].filter(i=>i!==p.id);delete S.P[p.id];S.sq[c].push(mk(p.p,r,a))},t=C[c].s+2;
+  for(let k=0;k<4&&str(c)<t-(t5?2.5:1.5);k++){const l=q().slice(0,14);out(l.filter(p=>!p.real).pop()||l.pop(),t+ri(0,4),ri(20,28))}
+  for(let k=0;k<3&&str(c)>t+(t5?3:2);k++)out(q()[0],t+ri(-2,1),ri(20,30));
+  for(const[g,n]of[['G',2],['D',6],['M',6],['F',3]])while(S.sq[c].filter(i=>S.P[i].p===g).length<n)S.sq[c].push(mk(g,C[c].s-ri(1,6),ri(18,30)))}}
 
 /* ---------- JOB OFFERS ---------- S.rep is your reputation, on the same scale as club strength. It moves with every result */
 const cands=(lo,hi)=>shuf(Object.keys(S.dv).filter(i=>i!==S.me&&!C[i].res&&tierOf(S.dv[i])<7&&tierOf(S.end&&S.done?S.end.mv[i]||S.dv[i]:S.dv[i])<7&&C[i].s>=S.rep+lo&&C[i].s<=S.rep+hi));
@@ -910,10 +916,13 @@ const cupNeutral=(c,r)=>c!=='po'&&(r===CU[c].r.length-1||(c==='sc'&&r===6)||(c==
 function cur(){const f=mine();if(!f)return{f};if(S.md){const c=S.md.c,x=S.cups[c],neu=cupNeutral(c,x.r);return{f,c,cup:1,neu,fin:c!=='po'&&x.r===CU[c].r.length-1&&CU[c].n,lab:tn(c,x.r,f[2]),date:dt(S.week,CU[c].off[x.r]),venue:neu?(hamp(c)?'Hampden Park':'Neutral ground'):C[f[0]].g}}
  const k=S.cal[S.week]||{};return{f,k,cup:k.c!=null,neu:k.c===4,fin:k.c===4&&'League Cup',lab:k.c!=null?'League Cup, '+CUPN[k.c].toLowerCase():LV[S.dv[S.me]]+', round '+(k.r+1),date:dt(S.week,S.late?4:0),venue:k.c===4?'Neutral ground':C[f[0]].g}}
 /* outside clubs only need a squad while you or another Highland League club is playing them */
-function need(id){if(S.sq[id])return;S.sq[id]=squad(id);S.aif[id]=pick(Object.keys(FORM))}
+/* a Scottish League club sends its second string to the Aberdeenshire and North of Scotland cups */
+let RC=null;const second=(id,c=RC||S.md?.c)=>['ab','as','ns'].includes(c)&&id!==S.me&&tierOf(S.dv[id])<5?11:0;
+function need(id){if(S.sq[id])return;S.sq[id]=squad(id);const w=second(id);if(w)for(const i of S.sq[id]){const p=S.P[i];p.r=Math.max(40,p.r-w);gen(p)}S.aif[id]=pick(Object.keys(FORM))}
 function clearGuests(){for(const id in S.sq)if(!LG.has(id)){S.sq[id].forEach(i=>delete S.P[i]);delete S.sq[id];delete S.aif[id]}}
 const pois=l=>{let k=0,p=Math.exp(-l),s=p;const u=R();while(u>s&&k<12){k++;p*=l/k;s+=p}return k};
-function playRound(c,M){const x=S.cups[c],neu=cupNeutral(c,x.r),res=[],win=[],used=new Set();
+function playRound(c,M){RC=c;try{return playRound0(c,M)}finally{RC=null}}
+function playRound0(c,M){const x=S.cups[c],neu=cupNeutral(c,x.r),res=[],win=[],used=new Set();
  for(const[h,a,q]of x.ties){if(!a){win.push(h);continue}let r,m=null;
   if(LG.has(h)||LG.has(a)){m=M&&M.h.id===h&&M.a.id===a?M:M?.oth?.find(o=>o.h.id===h&&o.a.id===a)||quick(h,a,neu);m.xc=ET(c);m.meta=q;extra(m);marks(m);r={h,a,x:m.gh,y:m.ga};if(m.xt)r.e=1;used.add(h).add(a)}
   else{const[x,y]=sim2(h,a);r={h,a,x,y};if(ET(c)&&!q?.d&&x+(q?.a?.[0]|0)===y+(q?.a?.[1]|0)){r.x+=pois(.42);r.y+=pois(.42);r.e=1}}
@@ -928,7 +937,10 @@ function playRound(c,M){const x=S.cups[c],neu=cupNeutral(c,x.r),res=[],win=[],us
  return res}
 function wxFor(m){S.wx=pick(m>=7&&m<=8?['dry','dry','dry','breeze','breeze','rain','haar']:m>=11||m<=1?['rain','gale','gale','frost','frost','snow','dry','breeze']:['dry','breeze','breeze','rain','rain','gale','haar']);if(S.mud)S.wx='rain'}
 /* after every game: any cup round due this week comes first, then the main fixture */
-function nextUp(){S.md=null;for(let g=0;g<80;g++){const c=CK.filter(c=>{const x=S.cups?.[c];return x&&!over(x)&&x.ties.length&&x.wk[x.r]===S.week}).sort((a,b)=>CU[a].off[S.cups[a].r]-CU[b].off[S.cups[b].r])[0];
+/* never fewer than eleven fit men, one of them a keeper: the under-18s fill in when injuries and bans bite, and stay till the end of the season */
+function cover(){if(S.done||S.sacked)return;const n=[],ok=g=>S.sq[S.me].filter(i=>avail(S.P[i])&&(!g||S.P[i].p===g)).length;const call=g=>{const i=mk(g,str(S.me)-ri(8,14),17),p=S.P[i];p.c=S.year;p.pb=.1;p.pv=0;p.pot=p.see=cl(p.r+ri(2,10),p.r+1,88);S.sq[S.me].push(i);n.push(p.n)};
+ if(!ok('G'))call('G');for(let k=0;k<11&&ok()<11;k++)call(['D','M','F'].sort((a,b)=>ok(a)/{D:4,M:4,F:2}[a]-ok(b)/{D:4,M:4,F:2}[b])[0]);if(n.length)(S.tn||=[]).push(`You're short of fit players, so ${n.join(' and ')} ${n.length>1?'step':'steps'} up from the under-18s.`)}
+function nextUp(){S.md=null;cover();for(let g=0;g<80;g++){const c=CK.filter(c=>{const x=S.cups?.[c];return x&&!over(x)&&x.ties.length&&x.wk[x.r]===S.week}).sort((a,b)=>CU[a].off[S.cups[a].r]-CU[b].off[S.cups[b].r])[0];
   if(!c){if(S.week>=S.cal.length&&!S.cups.po){makePo();continue}break}
   const x=S.cups[c];if(x.ties.some(t=>t[1]&&t.slice(0,2).includes(S.me))){S.md={c};wxFor(dt(S.week,CU[c].off[x.r]).getMonth());return}playRound(c);clearGuests()}
  if(S.week>=S.cal.length)endSeason();else prep()}
@@ -1051,7 +1063,7 @@ function nextSeason(){if(tierOf(S.end.mv[S.me]||S.dv[S.me])>6)return toast('Take
  if(S.old)S.old=S.old.slice(-8);
  /* never start a season short: the under-18s fill the gaps */
  for(const[g,n]of[['G',2],['D',5],['M',5],['F',3]])while(S.sq[S.me].filter(i=>S.P[i].p===g).length<n){const i=mk(g,str(S.me)-ri(6,12),18);S.P[i].pot=S.P[i].r+ri(3,12);S.P[i].see=S.P[i].pot;S.P[i].c=S.year+1;S.sq[S.me].push(i)}
- const mx0=mx();applyMoves();fillLeague();if(own&&mx()!==mx0)for(const i of S.sq[S.me]){const p=S.P[i];p.pb=cl(proof(p)*mx0/mx(),.1,1);p.pv=0}if(S.dv[S.me]!==d0||tierOf(d0)<5)S.spon=sponsor(S.me);
+ const mx0=mx();applyMoves();fillLeague();rebuild();if(own&&mx()!==mx0)for(const i of S.sq[S.me]){const p=S.P[i];p.pb=cl(proof(p)*mx0/mx(),.1,1);p.pv=0}if(S.dv[S.me]!==d0||tierOf(d0)<5)S.spon=sponsor(S.me);
  startSeason();S.xi=auto(S.me,S.form);market();save();tab='home';draw()}
 const scorers=()=>Object.entries(S.sq).filter(([c])=>LG.has(c)).flatMap(([c,q])=>q.map(i=>({...S.P[i],c}))).filter(p=>p.g).sort((a,b)=>b.g-a.g||a.ap-b.ap);
 
@@ -1235,7 +1247,7 @@ function draw(){if(!S)return title();if(S.mkr!==2){market();save()}if(!S.bk){S.b
  The engine (step) decides what happens each minute. The field (F) acts it out: agents steer smoothly
  towards targets, the ball is passed between them, and shots are queued and shown one at a time. */
 let M=null,F=null,X=null,mtab='feed',view=sget('hlm.view.v1')==='text'?'text':'2d',fast=false,paused=false,raf=0,subk=null,lastT=0,L=null;const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function play(){const bad=S.xi.some(i=>!i||!S.P[i]||!avail(S.P[i]));if(bad){const left=S.xi.map(i=>i&&S.P[i]&&avail(S.P[i])?i:null),sl=slots(S.form),ins=[];left.forEach((i,k)=>{if(!i){const b=S.sq[S.me].map(j=>S.P[j]).filter(p=>avail(p)&&!left.includes(p.id)).sort(fits(sl[k]))[0],was=S.P[S.xi[k]];left[k]=b?b.id:null;if(b)ins.push(last(b.n)+(was?' for '+last(was.n):''))}});S.xi=left;toast('Changes: '+ins.join(', '))}
+function play(){cover();const bad=S.xi.some(i=>!i||!S.P[i]||!avail(S.P[i]));if(bad){const left=S.xi.map(i=>i&&S.P[i]&&avail(S.P[i])?i:null),sl=slots(S.form),ins=[];left.forEach((i,k)=>{if(!i){const b=S.sq[S.me].map(j=>S.P[j]).filter(p=>avail(p)&&!left.includes(p.id)).sort(fits(sl[k]))[0],was=S.P[S.xi[k]];left[k]=b?b.id:null;if(b)ins.push(last(b.n)+(was?' for '+last(was.n):''))}});S.xi=left;toast('Changes: '+ins.join(', '))}
  const c=cur(),f=c.f;M=mkMatch(f[0],f[1],c.neu);M.live=true;M.oth=(c.c?S.cups[c.c].ties.filter(t=>t[1]&&t.some(i=>LG.has(i))):c.cup?S.cup.ties:S.rounds[c.k.r]).filter(t=>!t.includes(S.me)).map(t=>Object.assign(mkMatch(t[0],t[1],c.neu),{xc:ET(c.c),meta:t[2]}));M.xc=ET(c.c);X={l:[],t:0};mtab='feed';M.cup=!!c.cup;M.meta=f[2];M.fin=c.fin;M.venue=c.venue;M.att=c.venue==='Hampden Park'?Math.min(50000,Math.round((C[f[0]].att+C[f[1]].att)*(1.1+R()*.3))):crowd(f[0],f[1]);M.ph=0;const H=kit(f[0]),W=awayKit(f[0],f[1]);M.kh=[H.a,H.b];M.ka=W.d;
  M.see={h:0,a:0,sh:[0,0],on:[0,0],sc:[]};L=null;flclear();field();
  $('match').hidden=false;$('match').scrollTop=0;document.body.style.overflow='hidden';$('feed').innerHTML='';$('mpan').innerHTML='';paused=false;
