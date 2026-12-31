@@ -420,6 +420,8 @@ function hurt(p,o={}){const gk=p.p==='G',q=draw1w(INJ,q=>{const k=q[4];if(o.trai
  if(w){p.inj=q[0];if(q[6])p.sev=1}return{q,w}}
 /* a better side makes more chances, but each extra point of quality counts for less, and nobody pushes on once three up. Keeps the hammerings rare */
 const gap=d=>d/(1+(d/17)**4)**.25;
+/* how freely a side goes on making chances, from its lead and how far apart the two sides are. Well-matched sides are cagier, and the one in front closes the game down while the other comes at them, so big scores between them are rare. A real mismatch can still run up a score */
+const EVEN=[.95,.85,.55,.28,.14,.08],pace=(ld,d)=>{const w=Math.exp(-((d/12)**4)),far=ld>2?[.9,.65][ld-3]||.35:1,near=ld<0?1.08:EVEN[Math.min(ld,5)];return far+(near-far)*w};
 function step(M){if(ended(M))return[];M.min++;const out=[],say=(t,k,s,x)=>out.push({m:M.min,t,k,s,x}),pt=(p,v)=>{if(p&&M.pt[p.id]!=null)M.pt[p.id]+=v};
  for(const[s,o]of[[M.h,M.a],[M.a,M.h]]){
   for(const i of s.xi)if(i){const p=S.P[i];p.fit=Math.max(35,p.fit-(s.style==='press'?.38:.27)*(1.33-p.t[8]*.03)*(p.age>31?1.1:1)*(s.id===S.me?1-.04*co('fit'):1))}
@@ -430,7 +432,7 @@ function step(M){if(ended(M))return[];M.min++;const out=[],say=(t,k,s,x)=>out.pu
   if((ai||M.auto)&&[60,70,80].includes(M.min)){const sl=slots(s.f),t=s.xi.map((i,k)=>({i,k})).filter(q=>q.i&&q.k).sort((a,b)=>S.P[a.i].fit-S.P[b.i].fit);for(const q of t.slice(0,6)){const b=s.bench.filter(i=>S.P[i].p===sl[q.k]).sort((a,b)=>eff(S.P[b],sl[q.k])-eff(S.P[a],sl[q.k]))[0];if(b&&eff(S.P[b],sl[q.k])>=eff(S.P[q.i],sl[q.k])-8){sub(M,s,q.k,b,say);break}}}
   const P=power(M,s),Q=power(M,o);
   const ld=s===M.h?M.gh-M.ga:M.ga-M.gh;
-  if(R()<.076*Math.exp(gap(P.at-Q.de)/26)*(ld>2?[.9,.65][ld-3]||.35:1)&&s.xi.some((i,j)=>i&&j)){s.sh++;const pk=R()<.017,p=pk?taker(s):who(s,{G:0,D:1,M:3,F:7},t=>Math.min(t[4],14)+t[7]*.5),q=!pk&&R()<.8?who(s,{G:.1,D:2,M:5,F:3},t=>t[3]+t[5],p.id):null,kid=o.xi[0],k=kid?S.P[kid]:null,sp=s.id===S.me?co('set'):0,hd=!pk&&R()<.12+p.t[2]*.012+.02*sp,s0=(hd?p.t[2]:p.t[4])*5,sk=s0>70?70+(s0-70)*.4:s0; /* each extra point counts for less at the very top, so nobody scores 80 a season */
+  if(R()<.076*Math.exp(gap(P.at-Q.de)/26)*pace(ld,(P.at-Q.de-Q.at+P.de)/2)&&s.xi.some((i,j)=>i&&j)){s.sh++;const pk=R()<.017,p=pk?taker(s):who(s,{G:0,D:1,M:3,F:7},t=>Math.min(t[4],14)+t[7]*.5),q=!pk&&R()<.8?who(s,{G:.1,D:2,M:5,F:3},t=>t[3]+t[5],p.id):null,kid=o.xi[0],k=kid?S.P[kid]:null,sp=s.id===S.me?co('set'):0,hd=!pk&&R()<.12+p.t[2]*.012+.02*sp,s0=(hd?p.t[2]:p.t[4])*5,sk=s0>70?70+(s0-70)*.4:s0; /* each extra point counts for less at the very top, so nobody scores 80 a season */
    const c=pk?pkc(p,k?Q.gk:30):cl(.158*Math.exp((sk*.6+Math.min(eff(p,p.p),76)*.4-Q.gk)/48)*(hd?1+.07*sp:1),.05,.45),z=R(),f=t=>pick(t).replace(/\{([pk])\}/g,(_,c)=>c==='p'?p.n:k?k.n:'the stand-in keeper'),x={p:p.id,m:q?.id,h:hd,...(pk?{pen:1}:{})};
    if(z<c){s.sc++;s.on++;p.g++;s===M.h?M.gh++:M.ga++;M.sc.push({s:s===M.h?'h':'a',n:p.n,m:M.min,...(pk?{pk:1}:{})});pt(p,pk?.8:1.15);if(q){q.as++;pt(q,.7)}o.xi.forEach((i,j)=>i&&pt(S.P[i],j===0?-.35:j<=FORM[o.f][0]?-.28:-.06));say(f(pk?T.pen:hd?T.goalH:T.goal)+(q?' Set up by '+q.n+'.':''),'goal',s,{...x,r:'goal'})}
    else if(z<(pk?c+(1-c)*.7:c+.3)){s.on++;pt(p,.15);pt(k,.24);if(q)pt(q,.12);say(f(pk?T.penS:hd?T.saveH:T.save),'shot',s,{...x,r:'save'})}else{pt(p,-.07);if(q)pt(q,.06);say(f(pk?T.penM:M.wx==='gale'&&!hd&&R()<.5?T.windy:hd?T.missH:T.miss),'shot',s,{...x,r:'miss'})}}
