@@ -1,6 +1,6 @@
 # Highland League Manager
 
-An unofficial football management game. Every career starts at a Highland League club and can climb through six tiers of Scottish football, and into Europe. It runs in the browser and can be added to a phone's home screen. The climb from tier 5 to the Premiership takes at least ten seasons. A scout can find one better player every four weeks.
+An unofficial football management game. Every career starts at a Highland League club and can climb through six tiers of Scottish football, and into Europe. It runs in the browser and can be added to a phone's home screen. A scout can find one better player every four weeks.
 
 Play it at https://ffc1910.github.io/highland-league-manager/
 
