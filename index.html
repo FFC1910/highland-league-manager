@@ -337,7 +337,7 @@ const avail=p=>!p.out&&!p.ban;
 /* ---------- SEASON ---------- */
 const FORM={'4-4-2':[4,4,2],'4-3-3':[4,3,3],'4-5-1':[4,5,1],'3-5-2':[3,5,2],'5-3-2':[5,3,2]},slots=f=>['G',...FORM[f].flatMap((n,i)=>Array(n).fill(POS[i+1]))];
 const CUPN=['Preliminary round','Round of 16','Quarter-final','Semi-final','Final'],CW=[6,13,20,27,38];
-function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,lu:1,rb:1,cs:ri(1,1e6),rr:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
+function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,lu:1,rb:2,cs:ri(1,1e6),rr:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
  for(const c of CLUBS)S.sq[c.id]=squad(c.id);S.aif={};for(const c of CLUBS)S.aif[c.id]=pick(Object.keys(FORM));if(id!=='bro')S.aif.bro='4-3-3';S.spon=sponsor(id);startSeason();S.xi=auto(id,S.form);market();save();theme();tab='home';sel=null;draw()}
 function setTarget(){const ids=[...LG],n=ids.length,rank=ids.sort((x,y)=>str(y)-str(x)).indexOf(S.me)+1;S.target=rank<=3?2:n<14?Math.min(n-2,rank):rank<=8?rank:Math.min(n-2,16,rank)}
 function startSeason(){const d=S.dv[S.me],ids=[...LG];S.ord=shuf(ids);const s=sched(S.ord,d);S.rounds=d==='P'?[...s.slice(0,33),...Array(5).fill(null)]:s;S.top6=null;S.res=S.rounds.map(()=>null);S.week=0;S.cal=calOf(d);S.cup={alive:shuf(ids),log:[],ties:null};S.tab=newTab(ids);S.od={};for(const q of DV)if(q!==d)S.od[q]=newOd(q);
@@ -356,15 +356,19 @@ function rec([h,a],x,y,T=S.tab){const H=T[h],A=T[a];H.p++;A.p++;H.f+=x;H.a+=y;A.
 const scd=p=>!!p&&S.sct?.i===p.id&&owner(p.id)!==S.me,scFee=()=>Math.round(200*mx()/50)*50;
 function scout(z){const n=z==='G'?1:FORM[S.form][POS.indexOf(z)-1],mine=S.sq[S.me].map(i=>S.P[i]).filter(p=>p.p===z).sort((a,b)=>b.r-a.r),low=mine[Math.min(n,mine.length)-1],base=low?low.r:str(S.me)-6,t0=tierOf(S.dv[S.me]),cash=S.money-scFee(),
   far=shuf(Object.keys(S.dv).filter(i=>!LG.has(i)&&!C[i].res&&Math.abs(tierOf(S.dv[i])-t0)<2&&!S.sq[i]&&C[i].s-str(S.me)<=8)).slice(0,14),near=[...LG].filter(i=>i!==S.me&&!C[i].res),L=[];
- const look=c=>S.sq[c].length>15&&str(c)-str(S.me)<=8&&S.sq[c].forEach(i=>{const p=S.P[i],by=p.r-base;if(p.p===z&&by>=2&&by<=8&&!p.ret&&!p.out&&!newin(p)&&!listed(p)&&val(p)*1.2<=cash)L.push({i,c,by,w:(by<=5?3:1)*(far.includes(c)?1:1.5)})});
+ const look=c=>S.sq[c].length>15&&str(c)-str(S.me)<=8&&S.sq[c].forEach(i=>{const p=S.P[i],by=p.r-base;if(p.p===z&&by>=2&&by<=8&&!p.ret&&!p.out&&!newin(p)&&!listed(p)&&keen(p,c)&&val(p)*1.2<=cash)L.push({i,c,by,w:(by<=5?3:1)*(far.includes(c)?1:1.5)})});
  for(const c of near)look(c);for(const c of far){need(c);look(c)}
  const q=L.length?draw1w(L,x=>x.w):null;for(const c of far){S.sq[c].forEach(i=>i!==q?.i&&delete S.P[i]);delete S.sq[c];delete S.aif[c]}
  S.money-=scFee();S.sct=q?{i:q.i,c:q.c,p:z,by:q.by,n:low?.n}:{p:z}}
 /* a man who leaves your club can't be signed for six months: p.nb is the date he'll next listen, p.xc the club he left */
+/* players are wary of a club that has only just come up. For its first season (freshUp 2) nobody at the new level who's better than the team will join, and in the second (1) only those slightly better. Men from lower leagues are happy to step up */
+const freshUp=()=>{const h=S.hist||[];for(let k=0;k<2;k++){const x=h[h.length-1-k];if(!x||x.club!==S.me||x.mv<0)return 0;if(x.mv>0)return 2-k}return 0},
+ keen=(p,c=owner(p.id)||S.sct?.c)=>{const n=freshUp();return!n||!c||!S.dv[c]||tierOf(S.dv[c])>tierOf(S.dv[S.me])||p.r<=str(S.me)+(n>1?LIM[0]:LIM[1])},LIM=[0,3],
+ waryT=p=>p.n+' wants to see you settle at this level first';
 const newin=p=>p.nb>+dt(S.week),backBy=p=>new Date(p.nb).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const listed=p=>!!S.mk?.includes(p.id)&&owner(p.id)!==S.me,key=p=>listed(p)&&!!S.mkk?.includes(p.id),ask=p=>Math.round(val(p)*(scd(p)?1.2:key(p)?1.3:listed(p)?1:1.4)/10)*10;
 function market(){if(S.sct?.i&&!owner(S.sct.i))delete S.P[S.sct.i];S.sct=null;for(const i of S.mk||[])if(!owner(i))delete S.P[i];S.mkr=2;S.mk=[];S.mkk=[];const s=str(S.me),by={},top={};
- for(const c of lgc()){if(c.id===S.me||c.res||S.sq[c.id].length<18)continue;const q=S.sq[c.id].map(i=>S.P[i]).sort((a,b)=>b.r-a.r),n={G:0,D:0,M:0,F:0};q.forEach(p=>n[p.p]++);const f={G:1,D:4,M:4,F:2},k={G:0,D:0,M:0,F:0};by[c.id]=q.filter(p=>k[p.p]++>=f[p.p]&&!newin(p)&&!p.out&&!p.ret&&n[p.p]>{G:2,D:5,M:5,F:3}[p.p]);top[c.id]=q.slice(0,5).filter(p=>!newin(p)&&!p.out&&!p.ret&&n[p.p]>{G:2,D:5,M:5,F:3}[p.p])}
+ for(const c of lgc()){if(c.id===S.me||c.res||S.sq[c.id].length<18)continue;const q=S.sq[c.id].map(i=>S.P[i]).sort((a,b)=>b.r-a.r),n={G:0,D:0,M:0,F:0};q.forEach(p=>n[p.p]++);const f={G:1,D:4,M:4,F:2},k={G:0,D:0,M:0,F:0};by[c.id]=q.filter(p=>k[p.p]++>=f[p.p]&&!newin(p)&&keen(p,c.id)&&!p.out&&!p.ret&&n[p.p]>{G:2,D:5,M:5,F:3}[p.p]);top[c.id]=q.slice(0,5).filter(p=>!newin(p)&&keen(p,c.id)&&!p.out&&!p.ret&&n[p.p]>{G:2,D:5,M:5,F:3}[p.p])}
  const oth=Object.keys(top).filter(c=>top[c].length).sort((a,b)=>C[a].s-C[b].s),less=oth.filter(c=>C[c].s<C[S.me].s),took={};for(const c of shuf(less.length>5?less:oth.slice(0,6))){if(S.mk.length>=4)break;const L=top[c].filter(p=>(took[p.p]|0)<(p.p==='G'?1:2));if(!L.length)continue;const p=pick(L);took[p.p]=(took[p.p]|0)+1;S.mk.push(p.id);S.mkk.push(p.id);delete by[c]}
  for(const w of[7,12,60])for(const z of['F','M','D','G','F','M','D','M']){if(S.mk.length>=8)break;const L=Object.values(by).flat().filter(p=>p.p===z&&(p.real||w>12)&&Math.abs(p.r-s+1)<=w);if(!L.length||S.mk.filter(i=>S.P[i].p===z).length>={G:1,D:3,M:3,F:3}[z])continue;const p=pick(L);S.mk.push(p.id);delete by[owner(p.id)]}}
 function save(){sset('hlm.save.v1',S)}
@@ -497,48 +501,48 @@ function marks(M){if(M.mk)return;M.mk={};let best=null;for(const[s,f,g]of[[M.h,M
 /* ---------- CUP OPPONENTS FROM OUTSIDE THE LEAGUE ----------
  name|league|strength|shirt a|shirt b|pattern|ground|capacity|typical gate|lon|lat (strengths, gates and most colours are invented or approximate) */
 const LV={P:'Premiership',C:'Championship',1:'League One',2:'League Two',H:'Highland League',E:'Lowland League East',W:'Lowland League West',K:'North Caledonian League',N:'North of Scotland League',S:'East of Scotland League',M:'Midlands League',V:'West of Scotland League',D:'South of Scotland League',n:'North of Scotland Championship',e:'East of Scotland First Division',v:'West of Scotland First Division',Z:'lower leagues',B:'young side',X:'European club'};
-const GUEST=`Aberdeen|P|86|c8102e|ffffff|plain|Pittodrie Stadium|19274|15000|-2.09|57.16
-Celtic|P|91|16973b|ffffff|hoops|Celtic Park|60411|52000|-4.21|55.85
-Dundee|P|83|12224a|ffffff|plain|Dens Park|11775|6000|-2.97|56.48
-Dundee United|P|84|f26a21|15171a|plain|Tannadice Park|14223|8000|-2.97|56.48
-Falkirk|P|82|12224a|ffffff|plain|Falkirk Stadium|7937|6000|-3.75|56.01
-Heart of Midlothian|P|89|7a1230|ffffff|plain|Tynecastle Park|19852|18500|-3.23|55.94
-Hibernian|P|87|0a7a43|ffffff|sleeves|Easter Road|20421|17000|-3.17|55.96
-Kilmarnock|P|83|1f4fb5|ffffff|stripes|Rugby Park|15003|6000|-4.51|55.6
-Motherwell|P|85|f5a81c|7a1230|band|Fir Park|13677|6000|-3.98|55.78
-Rangers|P|90|1b46a8|ffffff|plain|Ibrox Stadium|51700|47000|-4.31|55.85
-St Johnstone|P|82|1b46a8|ffffff|plain|McDiarmid Park|10696|4500|-3.48|56.41
-St Mirren|P|83|ffffff|15171a|stripes|St Mirren Park|7937|6000|-4.43|55.85
-Arbroath|C|80|7a1230|ffffff|plain|Gayfield Park|6600|1800|-2.59|56.56
-Ayr United|C|81|ffffff|15171a|plain|Somerset Park|10185|2200|-4.61|55.47
-Dunfermline Athletic|C|82|ffffff|15171a|stripes|East End Park|11480|5000|-3.44|56.07
-Greenock Morton|C|80|1b46a8|ffffff|hoops|Cappielow Park|11589|1800|-4.73|55.94
-Inverness CT|C|81|1b46a8|c8102e|stripes|Caledonian Stadium|7512|2300|-4.22|57.49
-Livingston|C|83|f5cf1b|15171a|plain|Almondvale Stadium|9713|2300|-3.52|55.89
-Partick Thistle|C|82|f5cf1b|c8102e|stripes|Firhill Stadium|10102|3500|-4.27|55.88
-Queen's Park|C|79|ffffff|15171a|hoops|City Stadium|990|800|-4.25|55.83
-Raith Rovers|C|82|12224a|ffffff|plain|Stark's Park|8867|3500|-3.17|56.1
-Stenhousemuir|C|78|7a1230|ffffff|plain|Ochilview Park|3746|900|-3.81|56.03
-Airdrieonians|1|77|ffffff|c8102e|band|Excelsior Stadium|10101|1300|-3.96|55.86
-Alloa Athletic|1|76|f5a81c|15171a|plain|Recreation Park|3100|800|-3.78|56.12
-Cove Rangers|1|76|1b46a8|ffffff|plain|Balmoral Stadium|2322|600|-2.08|57.1
-East Fife|1|75|f5a81c|15171a|stripes|Bayview Stadium|1980|700|-3.0|56.19
-East Kilbride|1|77|f5cf1b|1b46a8|plain|K-Park|700|450|-4.2|55.77
-Hamilton Academical|1|78|c8102e|ffffff|hoops|New Douglas Park|6018|1300|-4.06|55.78
-Montrose|1|76|1b46a8|ffffff|plain|Links Park|4936|700|-2.46|56.71
-Peterhead|1|76|1b46a8|ffffff|plain|Balmoor Stadium|3150|750|-1.79|57.51
-Queen of the South|1|77|1b46a8|ffffff|plain|Palmerston Park|8690|1200|-3.62|55.07
-Ross County|1|79|12224a|ffffff|plain|Victoria Park|6541|2200|-4.42|57.6
-Annan Athletic|2|72|f5a81c|15171a|stripes|Galabank|2504|400|-3.25|54.99
-Clyde|2|73|ffffff|c8102e|plain|New Douglas Park|6018|700|-4.06|55.78
-Dumbarton|2|72|f5cf1b|15171a|plain|The Rock|2020|550|-4.56|55.94
-Edinburgh City|2|72|ffffff|15171a|plain|Meadowbank Stadium|1280|350|-3.16|55.96
-Elgin City|2|73|15171a|ffffff|stripes|Borough Briggs|4520|700|-3.32|57.65
-Forfar Athletic|2|72|7ab8e6|12224a|plain|Station Park|6777|600|-2.89|56.65
-Kelty Hearts|2|72|7a1230|ffffff|plain|New Central Park|2181|500|-3.38|56.13
-Stirling Albion|2|72|c8102e|ffffff|plain|Forthbank Stadium|3808|700|-3.91|56.12
-Stranraer|2|71|1b46a8|ffffff|plain|Stair Park|4178|350|-5.01|54.9
-The Spartans|2|73|ffffff|c8102e|plain|Ainslie Park|3612|500|-3.23|55.97
+const GUEST=`Aberdeen|P|89|c8102e|ffffff|plain|Pittodrie Stadium|19274|15000|-2.09|57.16
+Celtic|P|94|16973b|ffffff|hoops|Celtic Park|60411|52000|-4.21|55.85
+Dundee|P|86|12224a|ffffff|plain|Dens Park|11775|6000|-2.97|56.48
+Dundee United|P|87|f26a21|15171a|plain|Tannadice Park|14223|8000|-2.97|56.48
+Falkirk|P|85|12224a|ffffff|plain|Falkirk Stadium|7937|6000|-3.75|56.01
+Heart of Midlothian|P|92|7a1230|ffffff|plain|Tynecastle Park|19852|18500|-3.23|55.94
+Hibernian|P|90|0a7a43|ffffff|sleeves|Easter Road|20421|17000|-3.17|55.96
+Kilmarnock|P|86|1f4fb5|ffffff|stripes|Rugby Park|15003|6000|-4.51|55.6
+Motherwell|P|88|f5a81c|7a1230|band|Fir Park|13677|6000|-3.98|55.78
+Rangers|P|93|1b46a8|ffffff|plain|Ibrox Stadium|51700|47000|-4.31|55.85
+St Johnstone|P|85|1b46a8|ffffff|plain|McDiarmid Park|10696|4500|-3.48|56.41
+St Mirren|P|86|ffffff|15171a|stripes|St Mirren Park|7937|6000|-4.43|55.85
+Arbroath|C|84|7a1230|ffffff|plain|Gayfield Park|6600|1800|-2.59|56.56
+Ayr United|C|85|ffffff|15171a|plain|Somerset Park|10185|2200|-4.61|55.47
+Dunfermline Athletic|C|86|ffffff|15171a|stripes|East End Park|11480|5000|-3.44|56.07
+Greenock Morton|C|84|1b46a8|ffffff|hoops|Cappielow Park|11589|1800|-4.73|55.94
+Inverness CT|C|85|1b46a8|c8102e|stripes|Caledonian Stadium|7512|2300|-4.22|57.49
+Livingston|C|87|f5cf1b|15171a|plain|Almondvale Stadium|9713|2300|-3.52|55.89
+Partick Thistle|C|86|f5cf1b|c8102e|stripes|Firhill Stadium|10102|3500|-4.27|55.88
+Queen's Park|C|83|ffffff|15171a|hoops|City Stadium|990|800|-4.25|55.83
+Raith Rovers|C|86|12224a|ffffff|plain|Stark's Park|8867|3500|-3.17|56.1
+Stenhousemuir|C|82|7a1230|ffffff|plain|Ochilview Park|3746|900|-3.81|56.03
+Airdrieonians|1|80|ffffff|c8102e|band|Excelsior Stadium|10101|1300|-3.96|55.86
+Alloa Athletic|1|79|f5a81c|15171a|plain|Recreation Park|3100|800|-3.78|56.12
+Cove Rangers|1|79|1b46a8|ffffff|plain|Balmoral Stadium|2322|600|-2.08|57.1
+East Fife|1|78|f5a81c|15171a|stripes|Bayview Stadium|1980|700|-3.0|56.19
+East Kilbride|1|80|f5cf1b|1b46a8|plain|K-Park|700|450|-4.2|55.77
+Hamilton Academical|1|81|c8102e|ffffff|hoops|New Douglas Park|6018|1300|-4.06|55.78
+Montrose|1|79|1b46a8|ffffff|plain|Links Park|4936|700|-2.46|56.71
+Peterhead|1|79|1b46a8|ffffff|plain|Balmoor Stadium|3150|750|-1.79|57.51
+Queen of the South|1|80|1b46a8|ffffff|plain|Palmerston Park|8690|1200|-3.62|55.07
+Ross County|1|82|12224a|ffffff|plain|Victoria Park|6541|2200|-4.42|57.6
+Annan Athletic|2|74|f5a81c|15171a|stripes|Galabank|2504|400|-3.25|54.99
+Clyde|2|75|ffffff|c8102e|plain|New Douglas Park|6018|700|-4.06|55.78
+Dumbarton|2|74|f5cf1b|15171a|plain|The Rock|2020|550|-4.56|55.94
+Edinburgh City|2|74|ffffff|15171a|plain|Meadowbank Stadium|1280|350|-3.16|55.96
+Elgin City|2|75|15171a|ffffff|stripes|Borough Briggs|4520|700|-3.32|57.65
+Forfar Athletic|2|74|7ab8e6|12224a|plain|Station Park|6777|600|-2.89|56.65
+Kelty Hearts|2|74|7a1230|ffffff|plain|New Central Park|2181|500|-3.38|56.13
+Stirling Albion|2|74|c8102e|ffffff|plain|Forthbank Stadium|3808|700|-3.91|56.12
+Stranraer|2|73|1b46a8|ffffff|plain|Stair Park|4178|350|-5.01|54.9
+The Spartans|2|75|ffffff|c8102e|plain|Ainslie Park|3612|500|-3.23|55.97
 Berwick Rangers|E|59|f5a81c|15171a|stripes|Shielfield Park|4099|400|-2.02|55.76
 Bo'ness United|E|63|1b46a8|ffffff|plain|Newtown Park|2500|350|-3.61|56.01
 Bonnyrigg Rose|E|64|c8102e|ffffff|hoops|New Dundas Park|2640|550|-3.1|55.87
@@ -858,12 +862,12 @@ function takeJob(id){if(!(S.of||[]).some(o=>o.id===id))return close();close();ne
 
 /* ---------- OLDER SAVES ---------- a career from before the pyramid joins it at the same week, with every other league caught up */
 /* the SPFL clubs were rated too close to tier 5 at first. Careers from before then get the same rise for each club and its players */
-function lift(s){if(s.rb)return;s.rb=1;for(const i in s.dv){const b=BASE[i],u=({2:5,1:4,C:4,P:b.s>=89?1:2})[b.lg]|0;if(!u)continue;if(s.st[i])s.st[i]=cl(s.st[i]+u,46,93);for(const j of s.sq[i]||[]){const p=s.P[j];if(!p)continue;p.r=Math.min(97,p.r+u);if(p.pot)p.pot=Math.min(97,p.pot+u);gen(p)}}}
+function lift(s){if(s.rb>1)return;const old=!s.rb;s.rb=2;for(const i in s.dv){if(!old&&i===s.me)continue;const b=BASE[i],u=(({2:2,1:3,C:4,P:3})[b.lg]|0)+(old?({2:5,1:4,C:4,P:b.s>=92?1:2})[b.lg]|0:0);if(!u)continue;if(s.st[i])s.st[i]=cl(s.st[i]+u,46,93);for(const j of s.sq[i]||[]){const p=s.P[j];if(!p)continue;p.r=Math.min(97,p.r+u);if(p.pot)p.pot=Math.min(97,p.pot+u);gen(p)}}}
 /* first-season careers that began with the wrong East and West of Scotland line-ups: the right clubs take over the places, results and all. Careers further on keep what they have */
 function relist(s){if(s.lu)return;s.lu=1;if(s.season>1||s.done||s.sacked||s.cups.po||'SVev'.includes(s.dv[s.me]))return;const b=baseDv(),nd={},out={},add={};for(const d of'SVev'){const want=Object.keys(b).filter(i=>b[i]===d),have=inD(d,s.dv);out[d]=have.filter(i=>!want.includes(i));add[d]=want.filter(i=>!have.includes(i))}
  for(const d of'SV'){const o=s.od[d],m={};if(!o||out[d].length!==add[d].length)return;out[d].forEach((i,k)=>m[i]=add[d][k]);nd[d]={...o,o:o.o.map(i=>m[i]||i),t:Object.fromEntries(Object.entries(o.t).map(([i,r])=>[m[i]||i,r]))}}
  for(const d of'SVev')for(const i of out[d])delete s.dv[i];for(const d of'SVev')for(const i of inD(d,b))s.dv[i]=d;Object.assign(s.od,nd);s.of=s.of.filter(o=>s.dv[o.id])}
-function migrate(s){S=s;s.lu=s.rb=1;resetClubs();s.dv=baseDv();s.st={};s.lic=baseLic();s.of=[];s.rep=cl(C[s.me].s+(s.season-1),50,80);setLG();const f=s.rounds[0],a=Array(18);f.forEach(([h,w],i)=>{const z=i%2?[h,w]:[w,h];a[i]=z[0];a[17-i]=z[1]});s.ord=a;s.top6=null;
+function migrate(s){S=s;s.lu=1;s.rb=2;resetClubs();s.dv=baseDv();s.st={};s.lic=baseLic();s.of=[];s.rep=cl(C[s.me].s+(s.season-1),50,80);setLG();const f=s.rounds[0],a=Array(18);f.forEach(([h,w],i)=>{const z=i%2?[h,w]:[w,h];a[i]=z[0];a[17-i]=z[1]});s.ord=a;s.top6=null;
  const wk=s.done?39:s.week;s.od={};for(const d of DV)if(d!=='H')s.od[d]=newOd(d);for(let w=0;w<Math.min(39,wk);w++)othersPlay(w);
  if(!s.cups)s.cups=mkCups(s);const sn=s.season,nw=newCups({...s,season:1});Object.assign(s.cups,nw);s.season=sn;for(const c in nw){const x=s.cups[c];for(let g=0;g<30&&!over(x)&&x.ties.length&&x.wk[x.r]<wk;g++)playRound(c)}clearGuests();
  if(s.done){s.done=false;s.hist.pop();for(const i of s.yi||[])delete s.P[i];s.yi=null;s.week=39;nextUp()}else if(s.sacked)lowOffers();return S}
@@ -1051,7 +1055,7 @@ function terms(p){const e=p.r-str(S.me),old=p.age>28,kb=1+cl(e*.012,0,.1)+(p.mor
  return{no,o:[1,2,3].slice(0,far).map(y=>{const k=Math.round((kb+(old?(3-y)*.03:(y-1)*.04))*cut*100)/100,w=Math.max(10,Math.round((p.r-34)*2*mx()*k));return{y,k,w,f:w*4*y}})}}
 function deal(id){const p=S.P[id],t=terms(p);sheet(`<h2>${esc(p.n)}</h2><p>His deal ends in ${endOf(cend(p))} and pays ${gbp(wage(p))} a week. You have ${gbp(S.money)}.</p>${t.no?`<p><b>${t.no}</b></p>`:`<p class="mute">What he wants for a new one:</p>${t.o.map(o=>`<button class="li coach" data-a="dealgo" data-v="${p.id}:${o.y}" ${S.money<o.f?'disabled':''}><span>${o.y===1?'One more season':o.y===2?'Two more seasons':'Three more seasons'}<br><span class="mute sm">To ${endOf(S.year+o.y)}, ${gbp(o.f)} signing-on fee</span></span><b>${gbp(o.w)} a week</b></button>`).join('')}`}<div class="row" style="margin-top:14px">${t.no||p.hg===S.season?'':`<button class="btn" data-a="haggle" data-v="${p.id}">Offer 10% less</button>`}${cend(p)===S.year&&!going(p)?`<button class="btn" data-a="letgo" data-v="${p.id}">Let him go</button>`:''}<button class="btn" data-a="close">Close</button></div>${t.no?'':p.hg===S.season?`<p class="mute sm">${p.hd===S.season?'He took your lower offer.':'He won\'t take less.'}</p>`:'<p class="mute sm">He might take less, but it can annoy him, and you only get one try.</p>'}`)}
 /* players at other clubs whose deals are up: eight who might suit you */
-const frees=()=>!due()||S.sacked?[]:[...LG].filter(c=>c!==S.me&&!C[c].res).flatMap(c=>S.sq[c].map(i=>S.P[i])).filter(p=>!p.ret&&!newin(p)&&cend(p)===S.year&&p.r>=str(S.me)-8&&p.r<=str(S.me)+5&&!(S.pre||[]).includes(p.id)&&!(S.fno||[]).includes(p.id)).sort((a,b)=>hash('f'+a.id+S.year)-hash('f'+b.id+S.year)).slice(0,8).sort((a,b)=>b.r-a.r);
+const frees=()=>!due()||S.sacked?[]:[...LG].filter(c=>c!==S.me&&!C[c].res).flatMap(c=>S.sq[c].map(i=>S.P[i])).filter(p=>!p.ret&&!newin(p)&&keen(p)&&cend(p)===S.year&&p.r>=str(S.me)-8&&p.r<=str(S.me)+5&&!(S.pre||[]).includes(p.id)&&!(S.fno||[]).includes(p.id)).sort((a,b)=>hash('f'+a.id+S.year)-hash('f'+b.id+S.year)).slice(0,8).sort((a,b)=>b.r-a.r);
 const conBox=()=>{if(S.sacked||!due()||S.end?.me&&S.done&&S.end.me!==S.me)return'';const all=ending(),l=all.filter(p=>!going(p)),g=all.filter(going),j=(S.pre||[]).map(i=>S.P[i]).filter(Boolean);if(!all.length&&!j.length)return'';
  return`<section class="ev con"><h2>${l.length?'Contracts running out':g.length?'Contracts sorted':'Signed up for next season'}</h2>${l.length?`<p>${l.length===1?'One player\'s deal ends':l.length+' players\' deals end'} on 31 May. Anyone you don't sign up again leaves for nothing.</p>${l.map(p=>`<div class="li cn"><em>${PN[p.p]}</em><button data-a="pl" data-v="${p.id}">${esc(p.n)}</button><b>${p.r}</b><button class="btn" data-a="deal" data-v="${p.id}" aria-label="Talk to ${esc(p.n)}">Talk</button><button class="btn" data-a="letgo" data-v="${p.id}" aria-label="Let ${esc(p.n)} go">Let go</button></div>`).join('')}`:''}${g.length?`<details><summary>Leaving on 31 May: ${g.length}</summary>${g.map(p=>`<div class="li cn"><em>${PN[p.p]}</em><button data-a="pl" data-v="${p.id}">${esc(p.n)}</button><b>${p.r}</b><button class="btn" data-a="letgo" data-v="${p.id}" aria-label="Keep ${esc(p.n)} after all">Undo</button></div>`).join('')}</details>`:''}${j.length?`<p style="margin-top:12px">Joining you in the summer: ${j.map(p=>`<b>${esc(p.n)}</b>`).join(', ')}.</p>`:''}</section>`};
 const FREEMAX=6,enough='The board think six free transfers is plenty for one summer. They want to see how these lads settle in before you bring in any more.';
@@ -1153,7 +1157,7 @@ league(){const top=`<div class="sub five">${seg('cmpv',cmpv,[['league','Leagues'
 fix(){return`<section><h2>Fixtures and results</h2>${seg('fxv',fxv,[['me',esc(C[S.me].n)],['all','All clubs']])}${fxv==='me'?fxmine():fxall()}</section>`},
 club(){const w=S.sq[S.me].reduce((t,i)=>t+wage(S.P[i]),0),l=S.mk.map(i=>S.P[i]).filter(p=>p&&listed(p)).sort((a,b)=>b.r-a.r);
  const top=`<div class="sub">${seg('trv',trv,[['buy','Signings'],['co','Coaches'],['sell','Selling']])}</div><section class="nar"><div class="row sp"><div><span class="mute sm">In the bank</span><div class="big">${gbp(S.money)}</div></div><button class="btn" data-a="board" ${S.asked===S.season?'disabled':''}>${S.asked===S.season?'Board already asked':'Ask the board for money'}</button></div><p class="mute sm" style="margin:8px 0 0">Wages are ${gbp(w+cowage())} a week${cowage()?`, including ${gbp(cowage())} for coaches`:''}. Home gates are what keep you going.</p></section>`;
- return top+`<div class="nar">${trv==='co'?`<section><h2>Specialist coaches</h2><p class="mute">You pay each one a weekly wage. If he's working for another club, you pay them compensation too. New names come up every eight weeks.</p>${Object.entries(CO).map(([k,[n,d]])=>{const c=S.co?.[k];return`<button class="li coach" data-a="coach" data-v="${k}"><span>${n}<br><span class="mute sm">${c?`${esc(c.n)}, rated ${c.q}, ${gbp(c.w)} a week<br>${cword(c.q)}`:d}</span></span><b class="${c?'':'mute'}">${c?'Change':'Hire'}</b></button>`}).join('')}</section>`:trv==='sell'?`<section><h2>Sell a player</h2><p class="mute">You get about 70% of a player's value, and his wage comes off the bill. From January, a player in the last months of his deal brings in less.</p>${S.sq[S.me].map(i=>S.P[i]).sort((a,b)=>b.r-a.r).map(p=>`<button class="li" data-a="sell" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}</span><span>${gbp(sellv(p))}</span><b>${p.r}</b></button>`).join('')}</section>`:`${scoutBox()}${freeBox()}<section><h2>Players available</h2><p class="mute">Key players at smaller clubs who fancy a move, and players on the fringes elsewhere. They cost less than a bid would. The list changes every four weeks. To bid for anyone else, tap his club in the league table.</p>${l.map(p=>`<button class="li" data-a="pl" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}<br><span class="mute sm">${esc(C[owner(p.id)].n)}${key(p)?', key player':''}, ${gbp(wage(p))} a week</span></span><span>${gbp(ask(p))}</span><b>${p.r}</b></button>`).join('')||'<p>Nobody left on the list.</p>'}</section>`}</div>`},
+ return top+`<div class="nar">${trv==='buy'&&freshUp()?`<div class="ev brd"><b>${freshUp()>1?'New to this level':'Finding your feet'}</b><p>${freshUp()>1?'You\'ve only just come up, so players at this level who are better than your team won\'t join yet. Stay up and they\'ll start to listen.':'It\'s your second season at this level. Players a little better than your team will listen now, but the best want to see one more season.'}</p></div>`:''}${trv==='co'?`<section><h2>Specialist coaches</h2><p class="mute">You pay each one a weekly wage. If he's working for another club, you pay them compensation too. New names come up every eight weeks.</p>${Object.entries(CO).map(([k,[n,d]])=>{const c=S.co?.[k];return`<button class="li coach" data-a="coach" data-v="${k}"><span>${n}<br><span class="mute sm">${c?`${esc(c.n)}, rated ${c.q}, ${gbp(c.w)} a week<br>${cword(c.q)}`:d}</span></span><b class="${c?'':'mute'}">${c?'Change':'Hire'}</b></button>`}).join('')}</section>`:trv==='sell'?`<section><h2>Sell a player</h2><p class="mute">You get about 70% of a player's value, and his wage comes off the bill. From January, a player in the last months of his deal brings in less.</p>${S.sq[S.me].map(i=>S.P[i]).sort((a,b)=>b.r-a.r).map(p=>`<button class="li" data-a="sell" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}</span><span>${gbp(sellv(p))}</span><b>${p.r}</b></button>`).join('')}</section>`:`${scoutBox()}${freeBox()}<section><h2>Players available</h2><p class="mute">Key players at smaller clubs who fancy a move, and players on the fringes elsewhere. They cost less than a bid would. The list changes every four weeks. To bid for anyone else, tap his club in the league table.</p>${l.map(p=>`<button class="li" data-a="pl" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}<br><span class="mute sm">${esc(C[owner(p.id)].n)}${key(p)?', key player':''}, ${gbp(wage(p))} a week</span></span><span>${gbp(ask(p))}</span><b>${p.r}</b></button>`).join('')||'<p>Nobody left on the list.</p>'}</section>`}</div>`},
 more(){return`<h1 class="stt" style="font-size:28px">${COG}Settings</h1><section><h2>Squads and kits</h2><p>Change a player's name or correct a shirt at any club.</p><button class="btn go" data-a="edit" data-v="${S.me}">Edit squads and kits</button>${S.rs?'':'<p style="margin-top:14px">This career began before the real squads were added. Start a new career to play with them.</p>'}</section>
  <section><h2>Sound</h2><p>Whistles, the crowd, kicks and the title tune.</p>${sndb('btn')}</section>
  <section><h2>Injuries</h2><p>Tired players, older players and anyone just back are likeliest to be hurt.</p><details><summary>Every injury and the usual time out</summary><table class="injt"><tbody>${[...INJ].sort((a,b)=>a[2]-b[2]||a[3]-b[3]).map(q=>`<tr><td class="n">${q[0]}</td><td>${injr(q)}</td></tr>`).join('')}</tbody></table></details></section>
@@ -1367,7 +1371,7 @@ form(v){S.form=v;S.xi=auto(S.me,v);lout=leftOut();sel=null;save();draw()},ment(v
 sel(v){const i=v[0]==='x'?v:+v;if(sel==null){sel=i;return draw()}if(sel!==i){const k=z=>typeof z==='string'?+z.slice(1):S.xi.indexOf(z),a=k(sel),b=k(i),pa=typeof sel==='string'?null:sel,pb=typeof i==='string'?null:i;if(a<0&&b<0){sel=i;return draw()}const inn=[a<0?pa:null,b<0?pb:null].find(Boolean);if(inn&&!avail(S.P[inn])){toast(S.P[inn].n+' is not available');sel=null;return draw()}if(a>=0)S.xi[a]=pb;if(b>=0)S.xi[b]=pa;lout='';save()}sel=null;draw()},
 squad(v){need(v);const q=S.sq[v].map(i=>S.P[i]).sort((a,b)=>POS.indexOf(a.p)-POS.indexOf(b.p)||b.r-a.r),t=S.tab[v]||S.od[S.dv[v]]?.t[v]||{w:0,d:0,l:0};sheet(`<div class="row"><span style="width:56px">${shirt(v)}</span><div><h2 style="margin:0">${esc(C[v].n)}</h2><span class="mute">${esc(C[v].g)}. Won ${t.w}, drawn ${t.d}, lost ${t.l}.</span></div></div>${clubHon(v)}${v===S.me?'':'<p style="margin-top:12px">Tap a player to see his attributes or bid for him.</p>'}${q.map(p=>`<button class="li" data-a="pl" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}<br><span class="mute sm">${p.real?'':`Age ${p.age}, `}${p.g} goals</span></span><span>${v===S.me?'':gbp(ask(p))}</span><b>${p.r}${tag(p)}</b></button>`).join('')}<p style="margin-top:14px"><button class="btn" data-a="close">Close</button></p>`)},
 bid(v){const p=S.P[v];askSheet('Bid for '+esc(p.n),`${esc(C[owner(+v)].n)} want ${gbp(val(p)*1.4)}. You have ${gbp(S.money)}. His wage is ${gbp(wage(p))} a week.`,'bidgo',v,'Make the bid')},
-bidgo(v){v=+v;const p=S.P[v];if(!p)return close();const f=val(p)*1.4,o=owner(v);close();if(newin(p))return toast(p.n+' won\'t talk until '+backBy(p));if(C[o].res||C[o].lg==='X')return toast(C[o].n+' won\'t sell to you');if(S.money<f)return toast('You can\'t afford him');if(S.sq[S.me].length>=36)return toast('Your squad is full at 36');if(S.sq[o].length<=15)return toast(C[o].n+' can\'t let anyone else go');if(str(o)-str(S.me)>8)return toast(p.n+' would rather stay where he is');S.money-=f;S.sq[o]=S.sq[o].filter(i=>i!==v);if(S.sq[o].filter(i=>S.P[i].p===p.p).length<(p.p==='G'?2:4))S.sq[o].push(mk(p.p,C[o].s-3));S.sq[S.me].push(v);p.k=1;p.c=S.year+2;save();draw();toast(p.n+' signs until '+endOf(p.c))},
+bidgo(v){v=+v;const p=S.P[v];if(!p)return close();const f=val(p)*1.4,o=owner(v);close();if(newin(p))return toast(p.n+' won\'t talk until '+backBy(p));if(!keen(p))return toast(waryT(p));if(C[o].res||C[o].lg==='X')return toast(C[o].n+' won\'t sell to you');if(S.money<f)return toast('You can\'t afford him');if(S.sq[S.me].length>=36)return toast('Your squad is full at 36');if(S.sq[o].length<=15)return toast(C[o].n+' can\'t let anyone else go');if(str(o)-str(S.me)>8)return toast(p.n+' would rather stay where he is');S.money-=f;S.sq[o]=S.sq[o].filter(i=>i!==v);if(S.sq[o].filter(i=>S.P[i].p===p.p).length<(p.p==='G'?2:4))S.sq[o].push(mk(p.p,C[o].s-3));S.sq[S.me].push(v);p.k=1;p.c=S.year+2;save();draw();toast(p.n+' signs until '+endOf(p.c))},
 buy(v){const p=S.P[v];askSheet('Sign '+esc(p.n)+'?',`${PN[p.p]}, rated ${p.r}${p.real?'':', age '+p.age}${owner(+v)||scd(p)?', from '+esc(C[owner(+v)||S.sct.c].n):''}. The fee is ${gbp(ask(p))} and his wage is ${gbp(wage(p))} a week. You have ${gbp(S.money)}.`,'buygo',v,'Sign him')},
 buygo(v){v=+v;const p=S.P[v];close();if(!p)return;const fee=ask(p);if(S.money<fee)return toast('You can\'t afford him');if(S.sq[S.me].length>=36)return toast('Your squad is full at 36');const o=owner(v);if(o===S.me)return;S.money-=fee;S.mk=S.mk.filter(i=>i!==v);if(S.sct?.i===v)S.sct={p:S.sct.p,got:p.n};if(o){S.sq[o]=S.sq[o].filter(i=>i!==v);if(S.sq[o].filter(i=>S.P[i].p===p.p).length<(p.p==='G'?2:4))S.sq[o].push(mk(p.p,C[o].s-3))}S.sq[S.me].push(v);p.k=1;p.c=S.year+2;save();draw();toast(p.n+' signs until '+endOf(p.c))},
 sell(v){const p=S.P[v];askSheet('Sell '+esc(p.n)+'?',`You would get ${gbp(sellv(p))} and save ${gbp(wage(p))} a week.`,'sellgo',v,'Sell him')},
@@ -1383,7 +1387,7 @@ hire(v){const i=v.indexOf(':'),k=v.slice(0,i),c=cand(k).find(q=>q.id===v.slice(i
 letgo(v){const p=S.P[+v];if(!p)return;if(going(p))delete p.lg;else p.lg=S.year;const o=document.querySelector('.con details')?.open;close();save();draw();const d=document.querySelector('.con details');if(o&&d)d.open=true},deal(v){deal(+v)},haggle(v){const p=S.P[+v];if(p.hg===S.season)return;p.hg=S.season;if(R()<.45)p.hd=S.season;else p.mor=cl(p.mor-8,5,100);save();deal(+v);toast(p.hd===S.season?'He\'ll take it':p.n+' isn\'t happy with that')},
 dealgo(v){const[i,y]=v.split(':').map(Number),p=S.P[i],t=p&&terms(p),o=t&&!t.no&&t.o.find(o=>o.y===y);if(!o||!S.sq[S.me].includes(i))return close();if(S.money<o.f)return toast('You can\'t afford him');S.money-=o.f;p.c=S.year+y;p.k=o.k;delete p.lg;p.mor=cl(p.mor+6,5,100);close();save();draw();toast(p.n+' signs until '+endOf(p.c))},
 free(v){v=+v;if((S.pre||[]).length>=FREEMAX)return board6();const p=S.P[v],w=Math.round(wage(p)*1.1),f=w*8;askSheet('Sign '+esc(p.n)+' for next season?',`He'd join you in the summer on a two-year deal at ${gbp(w)} a week. There's no transfer fee, but he wants ${gbp(f)} to sign on. You have ${gbp(S.money)}.`,'freego',v,'Make the offer')},
-freego(v){v=+v;const p=S.P[v],o=owner(v);close();if(!p||!o||o===S.me)return;if((S.pre||[]).length>=FREEMAX)return board6();if(S.sq[S.me].length-ending().length+(S.pre||[]).length>=36)return toast('Your squad is full at 36');const f=Math.round(wage(p)*1.1)*8;if(S.money<f)return toast('You can\'t afford him');if(R()<cl(.65+(str(S.me)-str(o))*.06-Math.max(0,p.r-str(S.me))*.04,.15,.9)){S.money-=f;(S.pre||=[]).push(v);if(S.pre.length>=FREEMAX){save();draw();return board6(p.n)}toast(p.n+' will join you in the summer')}else{(S.fno||=[]).push(v);toast(p.n+' is staying where he is')}save();draw()},
+freego(v){v=+v;const p=S.P[v],o=owner(v);close();if(!p||!o||o===S.me)return;if((S.pre||[]).length>=FREEMAX)return board6();if(S.sq[S.me].length-ending().length+(S.pre||[]).length>=36)return toast('Your squad is full at 36');if(!keen(p))return toast(waryT(p));const f=Math.round(wage(p)*1.1)*8;if(S.money<f)return toast('You can\'t afford him');if(R()<cl(.65+(str(S.me)-str(o))*.06-Math.max(0,p.r-str(S.me))*.04,.15,.9)){S.money-=f;(S.pre||=[]).push(v);if(S.pre.length>=FREEMAX){save();draw();return board6(p.n)}toast(p.n+' will join you in the summer')}else{(S.fno||=[]).push(v);toast(p.n+' is staying where he is')}save();draw()},
 fire(k){const c=S.co?.[k];if(!c)return;S.money-=notice(c);delete S.co[k];close();save();draw();toast(c.n+' leaves')},
 rn1(v){const p=S.P[v];sheet(`<h2>Rename player</h2><p class="mute">His rating and attributes stay the same.</p><label class="ren" for="rn${p.id}"><em>${PN[p.p]}</em><input type="text" id="rn${p.id}" data-p="${p.id}" value="${esc(p.n)}" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false"></label><div class="row"><button class="btn go" data-a="namesave">Save name</button><button class="btn" data-a="pl" data-v="${p.id}">Cancel</button></div>`)},
 fruse(){let n=0;for(const c of CLUBS)if(S.sq[c.id]&&!user[c.id]?.t)for(const q of parse(SQUADS[c.id])){if(!q.r)continue;let p=Object.values(S.P).find(p=>p.real&&(p.o||p.n)===q.n);if(!p){if(S.sq[c.id].length>=40)continue;const i=mk(q.p,q.r,24+hash(q.n+'a')%6,q.n);S.P[i].real=1;S.sq[c.id].push(i);p=S.P[i]}const now=p.n;p.r=q.r;p.n=q.n;if(STAR[q.n])p.age=24+hash(q.n+'a')%6;gen(p);p.n=now;n++}S.xi=auto(S.me,S.form);S.fr=FRV;S.aif.bro='4-3-3';market();sel=null;save();draw();toast(n+' players updated')},frkeep(){S.fr=FRV;save();draw()},
