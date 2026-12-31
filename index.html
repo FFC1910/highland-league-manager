@@ -866,7 +866,7 @@ function applyMoves(){const nd=S.end.mv,me=S.me;for(const i in S.dv){const s=C[i
  Object.assign(S.dv,nd);for(const i in S.dv)if(tierOf(S.dv[i])>5&&!C[i].res&&!S.lic[i]&&R()<(S.nolic?.includes(i)?.5:.05))S.lic[i]=1;setLG();clearGuests()}
 function fillLeague(){for(const i of LG)need(i)}
 /* every summer the other clubs in your league do their own business: one that has slipped below its standing signs a few, one that has outgrown it loses its best, and nobody starts short of keepers or cover */
-function rebuild(){const t5=lvl()>4,/* in the Premiership the three biggest rivals spend to keep up with you */top3=[...LG].filter(i=>i!==S.me).sort((a,b)=>C[b].s-C[a].s).slice(0,3);for(const c of LG){if(c===S.me||!S.sq[c])continue;const q=()=>S.sq[c].map(i=>S.P[i]).sort((a,b)=>b.r-a.r),out=(p,r,a)=>{S.sq[c]=S.sq[c].filter(i=>i!==p.id);delete S.P[p.id];S.sq[c].push(mk(p.p,r,a))},big=lvl()===1&&top3.includes(c),t=Math.max(C[c].s+2,big?Math.min(C[c].s+7,str(S.me)-1):0);
+function rebuild(){const t5=lvl()>4,/* in the Premiership the three biggest rivals spend to keep up with you */top3=[...LG].filter(i=>i!==S.me).sort((a,b)=>C[b].s-C[a].s).slice(0,3);for(const c of LG){if(c===S.me||!S.sq[c])continue;const q=()=>S.sq[c].map(i=>S.P[i]).sort((a,b)=>b.r-a.r),out=(p,r,a)=>{S.sq[c]=S.sq[c].filter(i=>i!==p.id);delete S.P[p.id];S.sq[c].push(mk(p.p,r,a))},big=lvl()===1&&top3.includes(c),t=Math.max(C[c].s+2,big?Math.min(C[c].s+7,str(S.me)-.5):0);
   for(let k=0;k<(big?7:4)&&str(c)<t-(t5?2.5:big?.5:1.5);k++){const l=q().slice(0,14);out(l.filter(p=>!p.real).pop()||l.pop(),t+ri(0,4),ri(20,28))}
   for(let k=0;k<3&&str(c)>t+(t5?3:2);k++)out(q()[0],t+ri(-2,1),ri(20,30));
   for(const[g,n]of[['G',2],['D',6],['M',6],['F',3]])while(S.sq[c].filter(i=>S.P[i].p===g).length<n)S.sq[c].push(mk(g,C[c].s-ri(1,6),ri(18,30)))}}
@@ -1032,6 +1032,8 @@ function gate1(att){const g=S.gs||={n:0,t:0,x:0};g.n++;g.t+=att;g.x+=Math.max(0,
 function finish(M){if(S.md)return finishCup(M);clearGuests();S.ev=null;S.tn=[...(M?.tn||[])];const k=S.cal[S.week],me=S.me;let mom;const ties=k.c!=null?S.cup.ties:k.r!=null?S.rounds[k.r]:[],res=[];
  for(const t of ties){const m=M&&t.includes(me)?M:M?.oth?.find(o=>o.h.id===t[0])||quick(t[0],t[1],k.c===4);marks(m);if(t.includes(me))mom=m.mom;const r={h:t[0],a:t[1],x:m.gh,y:m.ga,sc:m.sc||[]};if(k.c!=null){if(r.x===r.y)r.p=m.pen||pens(t[0],t[1],m);const hw=r.p?r.p[0]>r.p[1]:r.x>r.y;S.cup.alive=S.cup.alive.filter(i=>i!==(hw?t[1]:t[0]));if(k.c===4)S.cup.win=hw?t[0]:t[1]}else rec(t,r.x,r.y);res.push(r)}
  if(k.c!=null){if(res.length)S.cup.log.push({c:k.c,res})}else if(k.r!=null)S.res[k.r]=res.map(({h,a,x,y})=>({h,a,x,y}));
+ /* the other clubs' spirits rise and fall with results, just as yours do */
+ for(const q of res)for(const[i,g]of[[q.h,(q.x-q.y)||(q.p?q.p[0]-q.p[1]:0)],[q.a,(q.y-q.x)||(q.p?q.p[1]-q.p[0]:0)]])if(i!==me&&LG.has(i))for(const j of S.sq[i]){const p=S.P[j];p.mor=cl(p.mor+(g>0?6:g<0?-5:0)+(55-p.mor)*.1,5,100)}
  othersPlay();if(k.r!=null)clinched();const my=res.find(r=>r.h===me||r.a===me);if(res.length)S.last={lab:k.c!=null?'League Cup, '+CUPN[k.c].toLowerCase():'League round '+(k.r+1),res,mom:mom&&S.P[mom]?{n:S.P[mom].n,c:owner(mom)}:null};
  let wages=S.sq[me].reduce((t,i)=>t+wage(S.P[i]),0)+cowage(),inc=S.spon||550,cost=0,note=[],gt=0,bt=0;const sp=inc;
  if(my){const h=my.h===me,opp=h?my.a:my.h,neu=k.c===4;if(h||neu){gt=(M.att||200)*(h?spend(me):8)*(S.price?1.15:1);inc+=gt;cost=h?runs(me,M.att||200):700;if(h)gate1(M.att||200)}else cost=100+miles(me,opp)*3;
