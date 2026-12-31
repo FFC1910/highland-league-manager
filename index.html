@@ -1551,10 +1551,10 @@ function drawArrow(q,x,y,k){const box=(x,y,w,h,f)=>{q.fillStyle=f;q.fillRect(Mat
  for(let j=0;j<3;j++)box(x-11,y+30+j*8,22,4,k.b);for(let j=0;j<7;j++){box(x-3-j*2,y+9+j,4,4,k.b);box(x-1+j*2,y+9+j,4,4,k.b)}}
 const cupPic=m=>{const c=document.createElement('canvas');c.width=50;c.height=46;drawCup(c.getContext('2d'),25,1,METAL[m]);return`<img class="cpi" src="${c.toDataURL()}" width="50" height="46" alt="">`};
 function celebrate(o){const k=kit(S.me);$('wtx').innerHTML=`<h2 id="wtt">${esc(C[S.me].n)}</h2><p class="wc">${esc(o.c)}<br>${o.w==='PROMOTED!'?'for '+yr(S.year+1):(o.w==='CHAMPIONS'?'champions ':'winners ')+yr(S.year)}</p>${o.l?`<p>${esc(o.l)}</p>`:''}<button class="btn" data-a="winx">Carry on</button>`;$('win').hidden=false;
- const W=138,H=132,c=$('wcv'),d=window.devicePixelRatio||1,z=Math.max(1,Math.floor(Math.min(innerWidth*.94/W,innerHeight*.56/H)*d)/d),q=c.getContext('2d'),box=(x,y,w,h,f)=>{q.fillStyle=f;q.fillRect(Math.round(x),Math.round(y),w,h)};c.width=W;c.height=H;c.style.width=W*z+'px';c.style.height=H*z+'px';
+ const W=Math.max(138,Math.ceil((wide(o.w)+10)/2)*2),H=132,c=$('wcv'),d=window.devicePixelRatio||1,z=Math.max(1,Math.floor(Math.min((innerWidth-20)/W,innerHeight*.56/H)*d)/d),q=c.getContext('2d'),box=(x,y,w,h,f)=>{q.fillStyle=f;q.fillRect(Math.round(x),Math.round(y),w,h)};c.width=W;c.height=H;c.style.width=W*z+'px';c.style.height=H*z+'px';
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,up=o.w==='PROMOTED!',G=METAL[o.w==='WINNERS'?'s':'g'],fit=wide(o.w)<=W-2,bits=[...Array(70)].map((_,i)=>({x:R()*W,y:R()*H,v:14+R()*22,s:R()*6,c:[k.a,k.b,'#ffe14d','#ffffff'][i%4]}));
  const cup=(x,y)=>up?drawArrow(q,x,y,k):drawCup(q,x,y,G,k);
- const men=[[8,0],[27,1],[100,2],[119,3]];
+ const men=[[8,0],[27,1],[W-38,2],[W-19,3]];
  const frame=ms=>{const t=still?0:(ms-(WN.t0??=ms))/1000;for(let y=0;y<H;y+=2)box(0,y,W,2,y<34?'#07181f':y<64?'#0a222c':y<96?'#0e2f3a':'#133d47');
   /* rays from behind the cup */
   q.save();q.translate(W/2,58);q.globalAlpha=.16;q.fillStyle=G[1];for(let i=0;i<12;i++){const a=i*Math.PI/6+t*.18;q.beginPath();q.moveTo(0,0);q.lineTo(Math.cos(a)*130,Math.sin(a)*130);q.lineTo(Math.cos(a+.24)*130,Math.sin(a+.24)*130);q.fill()}q.restore();
