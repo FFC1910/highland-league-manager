@@ -939,7 +939,7 @@ function wxFor(m){S.wx=pick(m>=7&&m<=8?['dry','dry','dry','breeze','breeze','rai
 /* after every game: any cup round due this week comes first, then the main fixture */
 /* never fewer than eleven fit men, one of them a keeper: the under-18s fill in when injuries and bans bite, and stay till the end of the season */
 function cover(){if(S.done||S.sacked)return;const n=[],ok=g=>S.sq[S.me].filter(i=>avail(S.P[i])&&(!g||S.P[i].p===g)).length;const call=g=>{const i=mk(g,str(S.me)-ri(8,14),17),p=S.P[i];p.c=S.year;p.pb=.1;p.pv=0;p.pot=p.see=cl(p.r+ri(2,10),p.r+1,88);S.sq[S.me].push(i);n.push(p.n)};
- if(!ok('G'))call('G');for(let k=0;k<11&&ok()<11;k++)call(['D','M','F'].sort((a,b)=>ok(a)/{D:4,M:4,F:2}[a]-ok(b)/{D:4,M:4,F:2}[b])[0]);if(n.length)(S.tn||=[]).push(`You're short of fit players, so ${n.join(' and ')} ${n.length>1?'step':'steps'} up from the under-18s.`)}
+ if(!ok('G'))call('G');for(let k=0;k<11&&ok()<11;k++)call(['D','M','F'].sort((a,b)=>ok(a)/{D:4,M:4,F:2}[a]-ok(b)/{D:4,M:4,F:2}[b])[0]);if(n.length)(S.tn||=[]).push(`You're short of fit players, so ${n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]} ${n.length>1?'step':'steps'} up from the under-18s.`)}
 function nextUp(){S.md=null;cover();for(let g=0;g<80;g++){const c=CK.filter(c=>{const x=S.cups?.[c];return x&&!over(x)&&x.ties.length&&x.wk[x.r]===S.week}).sort((a,b)=>CU[a].off[S.cups[a].r]-CU[b].off[S.cups[b].r])[0];
   if(!c){if(S.week>=S.cal.length&&!S.cups.po){makePo();continue}break}
   const x=S.cups[c];if(x.ties.some(t=>t[1]&&t.slice(0,2).includes(S.me))){S.md={c};wxFor(dt(S.week,CU[c].off[x.r]).getMonth());return}playRound(c);clearGuests()}
