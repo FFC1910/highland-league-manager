@@ -156,7 +156,7 @@ textarea,input[type=text],select{width:100%;padding:11px;border:1px solid var(--
 /* ---------- CLUB DATA ----------
  a/b = shirt colours, k = pattern, s = starting strength, att = typical gate (all invented except ground + capacity) */
 const CLUBS=[
-{id:'ban',n:"Banks o' Dee",g:'Spain Park',cap:876,a:'#1f4fb5',b:'#ffffff',k:'plain',s:66,att:230,x:-2.09,y:57.13},
+{id:'ban',n:"Banks o' Dee",g:'Spain Park',cap:876,a:'#7ab8e6',b:'#1f2a86',k:'hoops',s:66,att:230,x:-2.09,y:57.13},
 {id:'bro',n:'Brora Rangers',g:'Dudgeon Park',cap:4000,a:'#c9202b',b:'#ffffff',k:'plain',s:68,att:330,x:-3.85,y:58.01,north:1},
 {id:'buc',n:'Buckie Thistle',g:'Victoria Park',cap:3000,a:'#12804a',b:'#ffffff',k:'hoops',s:62,att:430,x:-2.97,y:57.67},
 {id:'cla',n:'Clachnacuddin',g:'Grant Street Park',cap:2074,a:'#ffffff',b:'#15171a',k:'plain',s:66,att:300,x:-4.23,y:57.48},
@@ -283,6 +283,8 @@ const $=i=>document.getElementById(i),R=Math.random,ri=(a,b)=>a+Math.floor(R()*(
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),gbp=n=>(n<0?'-':'')+'£'+Math.abs(Math.round(n)).toLocaleString('en-GB');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+/* a surname, with an initial or the first name too when a team-mate shares it */
+const snm=(i,f)=>{const p=S.P[i];if(!p)return last(f||'');const c=owner(+i),q=(S.sq[c]||[]).map(j=>S.P[j]).filter(o=>o&&o!==p&&last(o.n)===last(p.n));if(!q.length)return last(p.n);return q.some(o=>o.n.trim()[0]===p.n.trim()[0])?p.n.trim():p.n.trim()[0]+'. '+last(p.n)};
 const last=n=>n.trim().split(/\s+/).slice(1).join(' ')||n;
 const sget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},sset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .3*v[0]+.59*v[1]+.11*v[2]},far=(p,q)=>[1,3,5].reduce((t,i)=>t+Math.abs(parseInt(p.slice(i,i+2),16)-parseInt(q.slice(i,i+2),16)),0);
@@ -297,6 +299,7 @@ function shirt(id,ov){const c=ov||kit(id),u='s'+(++uid),P='M30 10 L42 6 Q50 14 5
  if(c.k==='diag')d=`<path d="M72 6 L28 92 L100 92 L100 6Z" fill="${c.b}"/>`;
  if(c.k==='centre')d=`${c.c?`<rect x="37" width="26" height="100" fill="${c.c}"/>`:''}<rect x="40" width="20" height="100" fill="${c.b}"/>`;
  if(c.k==='sash')d=`${c.c?`<path d="M28 1 L28 23 L72 87 L72 65Z" fill="${c.c}"/>`:''}<path d="M28 1 L28 ${c.c?12:18} L72 ${c.c?76:82} L72 65Z" fill="${c.b}"/>`;
+ if(c.k==='vee')d=`<path d="M28 4 L50 60 L72 4 L72 30 L50 88 L28 30Z" fill="${c.b}"/>`;
  if(c.k==='sleeves')d=`<path d="M30 6 L28 46 L0 50 L0 20Z M70 6 L72 46 L100 50 L100 20Z" fill="${c.b}"/>`;
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${u}"><path d="${P}"/></clipPath><g clip-path="url(#${u})"><rect width="100" height="100" fill="${c.a}"/>${d}<path d="M0 0H34Q31 50 34 100H0ZM100 0H66Q69 50 66 100H100Z" fill="#000" opacity=".07"/></g><path d="M42 6Q50 14 58 6L56 5Q50 9 44 5Z" fill="${c.b}"/><path d="${P}" fill="none" stroke="#0006" stroke-width="1.5"/></svg>`}
 const CHG={fra:{a:'#d81f2a',b:'#15171a',k:'sleeves'}};
@@ -304,7 +307,7 @@ const CHG={fra:{a:'#d81f2a',b:'#15171a',k:'sleeves'}};
 /* a European side takes whichever of its kits stands out best, and borrows a third if neither will do */
 const kcs=k=>['stripes','hoops','halves','diag'].includes(k.k)?[k.a,k.b]:[k.a],/* against a patterned shirt, one colour the other side don't have is enough */kgap=(p,q)=>{const h=kcs(p),d=x=>Math.min(...h.map(y=>far(x,y)));return h.length>1?Math.max(...kcs(q).map(d)):d(q.a)};
 function euAway(H,A,c){const l=[A,c,{a:'#f7d417',b:'#15171a',k:'plain'},{a:'#7ab8e6',b:'#14213f',k:'plain'}],k=l.find(k=>kgap(H,k)>160)||l.sort((x,y)=>kgap(H,y)-kgap(H,x))[0];/* on the pitch the marker leads with whichever of its colours stands out more */const sw=far(H.a,k.a)<=190&&far(H.a,k.b)>far(H.a,k.a);return{d:sw?[k.b,k.a]:[k.a,k.b],...(k===A?{}:{s:k})}}
-function awayKit(h,id){const H=kit(h),A=kit(id),c=CHG[id];if(C[id].lg==='X')return euAway(H,A,c);const near=far(H.a,A.a),swap=far(H.a,A.b),clash=near<=190;if(c)return Math.min(near,swap)<60&&(clash||far(H.b,A.a)<190)?{d:[c.a,c.b],s:c}:clash?{d:[A.b,A.a]}:{d:[A.a,A.b]};return clash&&swap>near?{d:[A.b,A.a],s:{a:A.b,b:A.a,k:A.k}}:{d:[A.a,A.b]}}
+function awayKit(h,id){const H=kit(h),A=kit(id),c=CHG[id];if(C[id].lg==='X')return euAway(H,A,c);const near=far(H.a,A.a),swap=far(H.a,A.b),clash=near<=190;if(c)return Math.min(near,swap)<60&&(clash||far(H.b,A.a)<190)?{d:[c.a,c.b],s:c}:clash?{d:[A.b,A.a]}:{d:[A.a,A.b]};/* neither of their own colours stands out, so a plain change shirt */if(clash&&Math.max(near,swap)<150){const w=far(H.a,'#ffffff')>=150?'#ffffff':'#15171a';return{d:[w,A.a],s:{a:w,b:A.a,k:'plain'}}}return clash&&swap>near?{d:[A.b,A.a],s:{a:A.b,b:A.a,k:A.k}}:{d:[A.a,A.b]}}
 function miles(a,b){a=C[a];b=C[b];const I={x:-4.22,y:57.48},d=(p,q)=>Math.hypot((p.x-q.x)*37,(p.y-q.y)*69);const m=!!a.north!==!!b.north?d(a,I)+d(I,b):d(a,b);return Math.round(m*1.3/5)*5||5}
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
 function sheet(h){$('sheetin').innerHTML=h;$('sheet').hidden=false;$('sheetin').scrollTop=0;$('sheetin').querySelector('button,select')?.focus()}
@@ -720,7 +723,7 @@ const LV={P:'Premiership',C:'Championship',1:'League One',2:'League Two',H:'High
 const GUEST=`Aberdeen|P|89|c8102e|ffffff|plain|Pittodrie Stadium|19274|15000|-2.09|57.16
 Celtic|P|94|16973b|ffffff|hoops|Celtic Park|60411|52000|-4.21|55.85
 Dundee|P|86|12224a|ffffff|plain|Dens Park|11775|6000|-2.97|56.48
-Dundee United|P|87|f26a21|15171a|plain|Tannadice Park|14223|8000|-2.97|56.48
+Dundee United|P|87|f26a21|15171a|sleeves|Tannadice Park|14223|8000|-2.97|56.48
 Falkirk|P|85|12224a|ffffff|plain|Falkirk Stadium|7937|6000|-3.75|56.01
 Heart of Midlothian|P|92|7a1230|ffffff|plain|Tynecastle Park|19852|18500|-3.23|55.94
 Hibernian|P|90|0a7a43|ffffff|sleeves|Easter Road|20421|17000|-3.17|55.96
@@ -734,118 +737,118 @@ Ayr United|C|85|ffffff|15171a|plain|Somerset Park|10185|2200|-4.61|55.47
 Dunfermline Athletic|C|86|ffffff|15171a|stripes|East End Park|11480|5000|-3.44|56.07
 Greenock Morton|C|84|1b46a8|ffffff|hoops|Cappielow Park|11589|1800|-4.73|55.94
 Inverness CT|C|85|1b46a8|c8102e|stripes|Caledonian Stadium|7512|2300|-4.22|57.49
-Livingston|C|87|f5cf1b|15171a|plain|Almondvale Stadium|9713|2300|-3.52|55.89
+Livingston|C|87|f5cf1b|15171a|band|Almondvale Stadium|9713|2300|-3.52|55.89
 Partick Thistle|C|86|f5cf1b|c8102e|stripes|Firhill Stadium|10102|3500|-4.27|55.88
 Queen's Park|C|83|ffffff|15171a|hoops|City Stadium|990|800|-4.25|55.83
 Raith Rovers|C|86|12224a|ffffff|plain|Stark's Park|8867|3500|-3.17|56.1
 Stenhousemuir|C|82|7a1230|ffffff|plain|Ochilview Park|3746|900|-3.81|56.03
-Airdrieonians|1|80|ffffff|c8102e|band|Excelsior Stadium|10101|1300|-3.96|55.86
-Alloa Athletic|1|79|f5a81c|15171a|plain|Recreation Park|3100|800|-3.78|56.12
+Airdrieonians|1|80|ffffff|c8102e|vee|Excelsior Stadium|10101|1300|-3.96|55.86
+Alloa Athletic|1|79|f5a81c|15171a|hoops|Recreation Park|3100|800|-3.78|56.12
 Cove Rangers|1|79|1b46a8|ffffff|plain|Balmoral Stadium|2322|600|-2.08|57.1
 East Fife|1|78|f5a81c|15171a|stripes|Bayview Stadium|1980|700|-3.0|56.19
-East Kilbride|1|80|f5cf1b|1b46a8|plain|K-Park|700|450|-4.2|55.77
+East Kilbride|1|80|12224a|c9a94a|halves|K-Park|700|450|-4.2|55.77
 Hamilton Academical|1|81|c8102e|ffffff|hoops|New Douglas Park|6018|1300|-4.06|55.78
-Montrose|1|79|1b46a8|ffffff|plain|Links Park|4936|700|-2.46|56.71
+Montrose|1|79|1b46a8|ffffff|sleeves|Links Park|4936|700|-2.46|56.71
 Peterhead|1|79|1b46a8|ffffff|plain|Balmoor Stadium|3150|750|-1.79|57.51
 Queen of the South|1|80|1b46a8|ffffff|plain|Palmerston Park|8690|1200|-3.62|55.07
-Ross County|1|82|12224a|ffffff|plain|Victoria Park|6541|2200|-4.42|57.6
-Annan Athletic|2|74|f5a81c|15171a|stripes|Galabank|2504|400|-3.25|54.99
+Ross County|1|82|12224a|c8102e|plain|Victoria Park|6541|2200|-4.42|57.6
+Annan Athletic|2|74|f5cf1b|15171a|plain|Galabank|2504|400|-3.25|54.99
 Clyde|2|75|ffffff|c8102e|plain|New Douglas Park|6018|700|-4.06|55.78
-Dumbarton|2|74|f5cf1b|15171a|plain|The Rock|2020|550|-4.56|55.94
+Dumbarton|2|74|ffffff|f5cf1b|band|The Rock|2020|550|-4.56|55.94
 Edinburgh City|2|74|ffffff|15171a|plain|Meadowbank Stadium|1280|350|-3.16|55.96
 Elgin City|2|75|15171a|ffffff|stripes|Borough Briggs|4520|700|-3.32|57.65
-Forfar Athletic|2|74|7ab8e6|12224a|plain|Station Park|6777|600|-2.89|56.65
-Kelty Hearts|2|74|7a1230|ffffff|plain|New Central Park|2181|500|-3.38|56.13
-Stirling Albion|2|74|c8102e|ffffff|plain|Forthbank Stadium|3808|700|-3.91|56.12
+Forfar Athletic|2|74|7ab8e6|12224a|stripes|Station Park|6777|600|-2.89|56.65
+Kelty Hearts|2|74|7a1230|d9b46a|plain|New Central Park|2181|500|-3.38|56.13
+Stirling Albion|2|74|c8102e|ffffff|sleeves|Forthbank Stadium|3808|700|-3.91|56.12
 Stranraer|2|73|1b46a8|ffffff|plain|Stair Park|4178|350|-5.01|54.9
 The Spartans|2|75|ffffff|c8102e|plain|Ainslie Park|3612|500|-3.23|55.97
 Berwick Rangers|E|59|f5a81c|15171a|stripes|Shielfield Park|4099|400|-2.02|55.76
 Bo'ness United|E|63|1b46a8|ffffff|plain|Newtown Park|2500|350|-3.61|56.01
 Bonnyrigg Rose|E|64|c8102e|ffffff|hoops|New Dundas Park|2640|550|-3.1|55.87
 Brechin City|E|66|c8102e|ffffff|plain|Glebe Park|4083|450|-2.66|56.73
-Broxburn Athletic|E|61|c8102e|ffffff|plain|Albyn Park|1050|250|-3.47|55.93
-Civil Service Strollers|E|59|ffffff|15171a|plain|Christie Gillies Park|1596|150|-3.28|55.97
+Broxburn Athletic|E|61|c8102e|15171a|hoops|Albyn Park|1050|250|-3.47|55.93
+Civil Service Strollers|E|59|12224a|ffffff|plain|Christie Gillies Park|1596|150|-3.28|55.97
 Cowdenbeath|E|62|1b46a8|ffffff|plain|Central Park|4309|350|-3.34|56.11
-Dunipace|E|61|c8102e|15171a|plain|Westfield Park|2000|250|-3.89|56.02
+Dunipace|E|61|ffffff|15171a|stripes|Westfield Park|2000|250|-3.89|56.02
 East Stirlingshire|E|61|15171a|ffffff|hoops|Falkirk Stadium|7937|250|-3.75|56.01
-Gala Fairydean Rovers|E|58|c8102e|ffffff|plain|Netherdale|4000|250|-2.8|55.61
+Gala Fairydean Rovers|E|58|c8102e|15171a|sleeves|Netherdale|4000|250|-2.8|55.61
 Hill of Beath Hawthorn|E|61|c8102e|ffffff|plain|Keir's Park|2000|250|-3.35|56.1
 Linlithgow Rose|E|65|7a1230|ffffff|plain|Prestonfield|2264|500|-3.6|55.97
-Lochee United|E|61|c8102e|15171a|plain|Thomson Park|1200|250|-3.02|56.48
+Lochee United|E|61|1b46a8|ffffff|sleeves|Thomson Park|1200|250|-3.02|56.48
 Musselburgh Athletic|E|63|1b46a8|ffffff|plain|Olivebank Stadium|2500|350|-3.06|55.94
 Tranent|E|64|7a1230|ffffff|plain|Foresters Park|2300|400|-2.95|55.94
-University of Stirling|E|61|0a7a43|ffffff|plain|Forthbank Stadium|3808|120|-3.91|56.12
-Albion Rovers|W|61|f5cf1b|c8102e|plain|Cliftonhill|1238|350|-4.01|55.86
-Auchinleck Talbot|W|64|15171a|f5a81c|plain|Beechwood Park|4000|700|-4.29|55.47
+University of Stirling|E|61|0a4a22|ffffff|plain|Forthbank Stadium|3808|120|-3.91|56.12
+Albion Rovers|W|61|f5cf1b|c8102e|sleeves|Cliftonhill|1238|350|-4.01|55.86
+Auchinleck Talbot|W|64|f5a81c|15171a|stripes|Beechwood Park|4000|700|-4.29|55.47
 Beith Juniors|W|61|15171a|ffffff|plain|Bellsdale Park|1500|300|-4.64|55.75
-Caledonian Braves|W|64|f26a21|15171a|plain|Alliance Park|500|150|-4.02|55.79
-Clydebank|W|65|ffffff|c8102e|plain|Holm Park|3500|700|-4.4|55.91
-Cumbernauld Colts|W|63|f26a21|15171a|plain|Broadwood Stadium|8086|200|-4.03|55.95
+Caledonian Braves|W|64|ffffff|12224a|plain|Alliance Park|500|150|-4.02|55.79
+Clydebank|W|65|ffffff|c8102e|sash|Holm Park|3500|700|-4.4|55.91
+Cumbernauld Colts|W|63|f5cf1b|1b46a8|plain|Broadwood Stadium|8086|200|-4.03|55.95
 Cumnock Juniors|W|64|15171a|ffffff|stripes|Townhead Park|3000|500|-4.26|55.45
 Dalbeattie Star|W|57|c8102e|15171a|plain|Islecroft Stadium|3500|150|-3.82|54.93
-Gretna 2008|W|60|ffffff|15171a|plain|Raydale Park|1030|150|-3.07|55.0
+Gretna 2008|W|60|ffffff|15171a|hoops|Raydale Park|1030|150|-3.07|55.0
 Johnstone Burgh|W|65|c8102e|ffffff|plain|Keanie Park|2000|500|-4.52|55.83
-Kilwinning Rangers|W|61|1b46a8|ffffff|plain|Abbey Park|2500|350|-4.7|55.65
-Largs Thistle|W|62|f5a81c|15171a|plain|Barrfields Park|4500|350|-4.87|55.8
-Newton Stewart|W|56|15171a|ffffff|plain|Blairmount Park|1500|150|-4.48|54.96
+Kilwinning Rangers|W|61|1b46a8|ffffff|hoops|Abbey Park|2500|350|-4.7|55.65
+Largs Thistle|W|62|f5a81c|15171a|stripes|Barrfields Park|4500|350|-4.87|55.8
+Newton Stewart|W|56|15171a|ffffff|stripes|Blairmount Park|1500|150|-4.48|54.96
 Pollok|W|65|15171a|ffffff|stripes|Newlandsfield Park|2000|800|-4.29|55.82
-Renfrew|W|61|1b46a8|ffffff|plain|New Western Park|1000|250|-4.39|55.87
+Renfrew|W|61|1b46a8|ffffff|stripes|New Western Park|1000|250|-4.39|55.87
 Troon|W|62|1b46a8|ffffff|plain|Portland Park|2500|350|-4.65|55.54
 Haddington Athletic|S|59|7a1230|1b46a8|plain|Millfield Park|1500|200|-2.77|55.96
 Penicuik Athletic|S|59|1b46a8|ffffff|plain|Penicuik Park|2000|250|-3.22|55.83
-Preston Athletic|S|57|1b46a8|ffffff|plain|Pennypit Park|1500|200|-2.98|55.96
+Preston Athletic|S|57|1b2a80|ffffff|plain|Pennypit Park|1500|200|-2.98|55.96
 Irvine Meadow|V|59|1b46a8|ffffff|plain|Meadow Park|3000|350|-4.66|55.62
-Kirkintilloch Rob Roy|V|58|c8102e|15171a|plain|Kirkintilloch Community Sports Complex|1000|300|-4.16|55.94
+Kirkintilloch Rob Roy|V|58|c8102e|15171a|hoops|Kirkintilloch Community Sports Complex|1000|300|-4.16|55.94
 Bonnyton Thistle|v|55|1b46a8|ffffff|plain|Synergy Arena|500|150|-4.52|55.61
 Threave Rovers|v|56|15171a|ffffff|stripes|Meadow Park|1500|200|-3.93|54.94
 Glasgow University|Z|54|15171a|f5a81c|plain|Garscube Sports Complex|500|100|-4.32|55.9
-Tayport|M|59|c8102e|15171a|plain|The Canniepairt|2000|200|-2.88|56.45
-Stonehaven|N|55|ffffff|c8102e|plain|Glenury Park|1000|180|-2.21|56.97
-Dyce|N|56|1b46a8|ffffff|plain|Ian Mair Park|1000|150|-2.18|57.2
-Hermes|N|57|f5cf1b|1b46a8|plain|Uniconn Park|1000|150|-2.1|57.2
+Tayport|M|59|c8102e|ffffff|plain|The Canniepairt|2000|200|-2.88|56.45
+Stonehaven|N|55|f5a81c|15171a|hoops|Glenury Park|1000|180|-2.21|56.97
+Dyce|N|56|ffffff|1b46a8|hoops|Ian Mair Park|1000|150|-2.18|57.2
+Hermes|N|57|1b46a8|15171a|stripes|Uniconn Park|1000|150|-2.1|57.2
 Hall Russell United|n|54|1b46a8|ffffff|plain|Denmore Park|1000|120|-2.09|57.19
 Aberdeen XI|B|65|c8102e|ffffff|plain|Cormack Park|500|250|-2.25|57.16
 Ross County XI|B|64|12224a|ffffff|plain|Victoria Park|6541|300|-4.42|57.6
 Inverness CT XI|B|64|1b46a8|c8102e|stripes|Caledonian Stadium|7512|300|-4.22|57.49
-Alness United|K|53|1b46a8|ffffff|plain|Dalmore Park|1000|120|-4.26|57.69
-Golspie Sutherland|K|54|f5cf1b|1b46a8|plain|King George V Park|1000|150|-3.98|57.97
-Thurso|K|52|c8102e|15171a|plain|Sir George's Park|1000|150|-3.52|58.59
+Alness United|K|53|ffffff|15171a|stripes|Dalmore Park|1000|120|-4.26|57.69
+Golspie Sutherland|K|54|1b46a8|ffffff|plain|King George V Park|1000|150|-3.98|57.97
+Thurso|K|52|c8102e|ffffff|plain|Sir George's Park|1000|150|-3.52|58.59
 Inverness Athletic|K|52|12224a|ffffff|plain|Pavilion Park|500|100|-4.46|57.52
-Fort William|K|51|f5a81c|15171a|plain|Claggan Park|1800|150|-5.1|56.82
+Fort William|K|51|f5cf1b|15171a|plain|Claggan Park|1800|150|-5.1|56.82
 Celtic B|W|62|16973b|ffffff|hoops|New Douglas Park|6018|250|-4.06|55.78|B
-Bonar Bridge|K|50|1b46a8|ffffff|plain|Migdale Playing Fields|500|80|-4.34|57.89
-Bunillidh Thistle|K|49|c8102e|ffffff|plain|Couper Park|500|70|-3.65|58.12
+Bonar Bridge|K|50|0a7a43|ffffff|plain|Migdale Playing Fields|500|80|-4.34|57.89
+Bunillidh Thistle|K|49|7a1230|7ab8e6|sleeves|Couper Park|500|70|-3.65|58.12
 Clachnacuddin A|K|50|ffffff|15171a|plain|Bught Park|1000|70|-4.24|57.47|B
 Dingwall|K|49|12224a|ffffff|plain|Highland Football Academy|500|80|-4.43|57.6
-Halkirk United|K|51|1b46a8|f5cf1b|plain|Morrison Park|1000|120|-3.49|58.51
+Halkirk United|K|51|15171a|c8102e|stripes|Morrison Park|1000|120|-3.49|58.51
 Inverness Thistle|K|51|c8102e|15171a|plain|Ferry Brae Park|500|90|-4.25|57.5
-Orkney|K|52|c8102e|f5cf1b|plain|Kirkwall Grammar School|500|150|-2.96|58.98
-St Duthus|K|50|0a7a43|ffffff|plain|Grant Park|500|80|-4.05|57.81
-Banks o' Dee A|N|52|1f4fb5|ffffff|plain|Spain Park|876|80|-2.09|57.13|B
-Bridge of Don Thistle|N|55|1b46a8|c8102e|plain|Aberdeen Sports Village|1000|130|-2.09|57.17
+Orkney|K|52|c8102e|ffffff|plain|Kirkwall Grammar School|500|150|-2.96|58.98
+St Duthus|K|50|c8102e|ffffff|stripes|Grant Park|500|80|-4.05|57.81
+Banks o' Dee A|N|52|7ab8e6|1f2a86|hoops|Spain Park|876|80|-2.09|57.13|B
+Bridge of Don Thistle|N|55|1b46a8|12224a|sleeves|Aberdeen Sports Village|1000|130|-2.09|57.17
 Buchanhaven Hearts|N|54|7a1230|ffffff|plain|Raemoss Park|1000|130|-1.79|57.52
-Colony Park|N|53|1b46a8|ffffff|plain|Colony Park|1000|110|-2.38|57.29
-Culter|N|58|c8102e|ffffff|plain|Crombie Park|1500|180|-2.27|57.1
-East End|N|54|f5a81c|15171a|plain|New Advocates Park|1000|110|-2.1|57.15
-Ellon United|N|54|1b46a8|ffffff|plain|The Meadows|1000|140|-2.07|57.36
+Colony Park|N|53|c8102e|15171a|stripes|Colony Park|1000|110|-2.38|57.29
+Culter|N|58|c8102e|ffffff|sleeves|Crombie Park|1500|180|-2.27|57.1
+East End|N|54|f5cf1b|15171a|stripes|New Advocates Park|1000|110|-2.1|57.15
+Ellon United|N|54|c8102e|15171a|plain|The Meadows|1000|140|-2.07|57.36
 Islavale|N|52|c8102e|ffffff|plain|Simpson Park|800|90|-2.95|57.55
-Longside|N|55|f5cf1b|15171a|plain|Davidson Park|800|140|-1.93|57.51
+Longside|N|55|c8102e|15171a|stripes|Davidson Park|800|140|-1.93|57.51
 Lossiemouth United|N|52|c8102e|ffffff|plain|Phoenix Park|800|90|-3.28|57.72
-Maud|N|52|0a7a43|ffffff|plain|Maud Pleasure Park|800|100|-2.13|57.52
-Sunnybank|N|54|15171a|ffffff|plain|Heathryfold Park|1000|110|-2.14|57.17
-Rothie Rovers|N|54|1b46a8|ffffff|plain|Forgue Road|800|110|-2.46|57.4
+Maud|N|52|c8102e|ffffff|hoops|Maud Pleasure Park|800|100|-2.13|57.52
+Sunnybank|N|54|15171a|ffffff|hoops|Heathryfold Park|1000|110|-2.14|57.17
+Rothie Rovers|N|54|f5cf1b|1b46a8|plain|Forgue Road|800|110|-2.46|57.4
 Banchory St Ternan|n|52|1b46a8|ffffff|plain|Milton Park|1000|110|-2.5|57.05
 Burghead Thistle|n|50|15171a|ffffff|stripes|Forest Park|800|80|-3.49|57.7
-Cruden Bay|n|49|c8102e|ffffff|plain|Watson Park|800|70|-1.86|57.41
+Cruden Bay|n|49|7b2fb5|15171a|plain|Watson Park|800|70|-1.86|57.41
 Deveronside|n|50|c8102e|ffffff|plain|Myrus Centre|800|80|-2.52|57.66
 Dufftown|n|51|1b46a8|ffffff|plain|Westburn Park|1000|90|-3.13|57.45
 Forres Thistle|n|50|f5a81c|15171a|plain|Logie Park|800|80|-3.62|57.61
-Fraserburgh United|n|51|1b46a8|ffffff|plain|College Park|1000|100|-2.01|57.69
-Glentanar|n|49|c8102e|ffffff|plain|Woodside Sports Complex|500|60|-2.13|57.17
+Fraserburgh United|n|51|f26a21|15171a|plain|College Park|1000|100|-2.01|57.69
+Glentanar|n|49|12224a|f5cf1b|band|Woodside Sports Complex|500|60|-2.13|57.17
 Nairn St Ninian|n|51|c8102e|15171a|plain|Showfield Park|1000|90|-3.87|57.58
 New Elgin|n|51|0a7a43|ffffff|hoops|Nicol-Togneri Park|800|90|-3.31|57.63
-Newmachar United|n|52|c8102e|ffffff|plain|Charles Gordon Park|1000|90|-2.19|57.27
-Stoneywood Parkvale|n|51|15171a|ffffff|plain|Stauff Park|1000|80|-2.18|57.19
+Newmachar United|n|52|c8102e|15171a|stripes|Charles Gordon Park|1000|90|-2.19|57.27
+Stoneywood Parkvale|n|51|ffffff|c8102e|vee|Stauff Park|1000|80|-2.18|57.19
 Westdyke|n|51|1b46a8|ffffff|plain|Lawsondale|500|80|-2.29|57.15
 Whitehills|n|49|1b46a8|ffffff|plain|School Park|500|70|-2.58|57.68
 Arbroath Victoria|M|51|1b46a8|ffffff|plain|Ogilvy Park|4000|90|-2.58|56.57
@@ -854,97 +857,97 @@ Brechin Victoria|M|49|1b46a8|ffffff|plain|Victoria Park|600|80|-2.65|56.73
 Broughty Athletic|M|58|c8102e|15171a|plain|Whitton Park|2500|170|-2.88|56.48
 Carnoustie Panmure|M|59|c8102e|ffffff|plain|Laing Park|1500|200|-2.71|56.51
 Coupar Angus|M|49|c8102e|ffffff|plain|Foxhall Park|1800|80|-3.27|56.55
-Downfield|M|56|15171a|ffffff|plain|Downfield Park|2500|130|-3.0|56.49
-Dundee North End|M|60|15171a|ffffff|plain|North End Park|2000|200|-2.96|56.48
-Dundee St James|M|51|1b46a8|ffffff|plain|Fairfield Park|1000|80|-2.94|56.47
-Dundee Violet|M|51|1b46a8|ffffff|plain|Glenesk Park|2000|90|-2.99|56.48
+Downfield|M|56|15171a|ffffff|sleeves|Downfield Park|2500|130|-3.0|56.49
+Dundee North End|M|60|7a1230|ffffff|plain|North End Park|2000|200|-2.96|56.48
+Dundee St James|M|51|0a7a43|ffffff|sleeves|Fairfield Park|1000|80|-2.94|56.47
+Dundee Violet|M|51|8c5aa1|ffffff|plain|Glenesk Park|2000|90|-2.99|56.48
 East Craigie|M|56|1b46a8|ffffff|plain|Craigie Park|3300|130|-2.93|56.47
 Forfar United|M|49|1b46a8|ffffff|plain|Guthrie Park|2500|70|-2.89|56.64
 Forfar West End|M|53|c8102e|ffffff|plain|Strathmore Park|2500|110|-2.89|56.65
 Kirriemuir Thistle|M|53|1b46a8|ffffff|plain|Westview Park|2000|120|-3.0|56.67
 Letham|M|55|1b46a8|ffffff|plain|Seven Acres Park|1000|120|-3.47|56.4
 Lochee Harp|M|52|0a7a43|ffffff|hoops|Lochee Community Sports Hub|1000|100|-3.01|56.47
-Montrose Roselea|M|52|15171a|f5a81c|plain|Links Park|4936|100|-2.46|56.71
+Montrose Roselea|M|52|1b46a8|ffffff|plain|Links Park|4936|100|-2.46|56.71
 Scone Thistle|M|52|1b46a8|ffffff|plain|Farquharson Park|1000|100|-3.4|56.42
-Annan Athletic Reserves|D|50|f5a81c|15171a|stripes|Galabank|2504|60|-3.25|54.99|B
-Abbey Vale|D|51|15171a|ffffff|plain|Maryfield Park|500|80|-3.62|54.98
-Creetown|D|48|1b46a8|ffffff|plain|Castlecary Park|500|70|-4.38|54.9
-Gretna 2008 Reserves|D|48|ffffff|15171a|plain|Raydale Park|1030|50|-3.07|55.0|B
-Lochar Thistle|D|55|0a7a43|ffffff|plain|Wilson Park|1000|110|-3.6|55.08
-Lochmaben|D|52|c8102e|ffffff|plain|Whitehills Park|1000|80|-3.44|55.13
-Mid-Annandale|D|53|f5a81c|15171a|plain|New King Edward Park|500|90|-3.36|55.12
+Annan Athletic Reserves|D|50|f5cf1b|15171a|plain|Galabank|2504|60|-3.25|54.99|B
+Abbey Vale|D|51|f5c21b|15171a|centre|Maryfield Park|500|80|-3.62|54.98
+Creetown|D|48|f5cf1b|15171a|plain|Castlecary Park|500|70|-4.38|54.9
+Gretna 2008 Reserves|D|48|ffffff|15171a|hoops|Raydale Park|1030|50|-3.07|55.0|B
+Lochar Thistle|D|55|c8102e|15171a|stripes|Wilson Park|1000|110|-3.6|55.08
+Lochmaben|D|52|1b46a8|ffffff|plain|Whitehills Park|1000|80|-3.44|55.13
+Mid-Annandale|D|53|f5cf1b|15171a|plain|New King Edward Park|500|90|-3.36|55.12
 Nithsdale Wanderers|D|52|1b46a8|ffffff|plain|Lorimer Park|1000|100|-3.93|55.37
 St Cuthbert Wanderers|D|54|1b46a8|ffffff|plain|St Mary's Park|1000|110|-4.05|54.84
-Saltire City|D|53|1b46a8|ffffff|plain|John Cumming Stadium|1500|100|-3.83|55.73
+Saltire City|D|53|ffffff|15171a|sleeves|John Cumming Stadium|1500|100|-3.83|55.73
 Stranraer Reserves|D|50|1b46a8|ffffff|plain|Stair Park|4178|60|-5.01|54.9|B
 Wigtown & Bladnoch|D|50|c8102e|ffffff|plain|Trammondford Park|888|80|-4.45|54.87
-Jeanfield Swifts|S|60|1b46a8|ffffff|plain|Riverside Stadium|1000|200|-3.43|56.41
+Jeanfield Swifts|S|60|15171a|ffffff|stripes|Riverside Stadium|1000|200|-3.43|56.41
 Camelon Juniors|S|60|c8102e|ffffff|plain|Carmuirs Park|2000|250|-3.82|56.0
-Inverkeithing Hillfield Swifts|Z|57|c8102e|ffffff|plain|Ballast Bank|1000|150|-3.4|56.03
-Sauchie Juniors|S|58|15171a|ffffff|plain|Beechwood Park|2000|180|-3.77|56.13
-Dunbar United|S|59|15171a|ffffff|plain|New Countess Park|1500|220|-2.53|55.99
-Kinnoull|e|52|c8102e|ffffff|plain|Tulloch Park|1200|140|-3.46|56.41
+Inverkeithing Hillfield Swifts|Z|57|f5cf1b|1b46a8|sleeves|Ballast Bank|1000|150|-3.4|56.03
+Sauchie Juniors|S|58|c8102e|ffffff|plain|Beechwood Park|2000|180|-3.77|56.13
+Dunbar United|S|59|15171a|ffffff|stripes|New Countess Park|1500|220|-2.53|55.99
+Kinnoull|e|52|c8102e|ffffff|sleeves|Tulloch Park|1200|140|-3.46|56.41
 Glenrothes|e|55|c8102e|ffffff|plain|Warout Stadium|2000|180|-3.15|56.19
-Luncarty|Z|56|1b46a8|ffffff|plain|Brownlands Park|1000|130|-3.47|56.45
+Luncarty|Z|56|f5cf1b|15171a|sleeves|Brownlands Park|1000|130|-3.47|56.45
 Dundonald Bluebell|S|58|1b46a8|ffffff|plain|Moorside Park|2000|200|-3.26|56.15
 Newtongrange Star|S|58|1b46a8|ffffff|plain|New Victoria Park|2300|200|-3.07|55.86
 Armadale Thistle|S|57|1b46a8|ffffff|plain|Volunteer Park|2000|160|-3.7|55.9
-Whitburn|S|58|7a1230|ffffff|plain|Central Park|2000|170|-3.69|55.87
-Lothian Thistle Hutchison Vale|Z|57|7a1230|ffffff|plain|Saughton Sports Complex|1000|120|-3.25|55.94
-Crossgates Primrose|e|54|c8102e|ffffff|plain|Humbug Park|2000|120|-3.38|56.09
-Oakley United|e|53|c8102e|ffffff|plain|Blairwood Park|2000|120|-3.56|56.08
+Whitburn|S|58|f5a81c|7a1230|plain|Central Park|2000|170|-3.69|55.87
+Lothian Thistle Hutchison Vale|Z|57|15171a|f5cf1b|sleeves|Saughton Sports Complex|1000|120|-3.25|55.94
+Crossgates Primrose|e|54|f5cf1b|1b46a8|sleeves|Humbug Park|2000|120|-3.38|56.09
+Oakley United|e|53|7a1230|7ab8e6|plain|Blairwood Park|2000|120|-3.56|56.08
 Leith Athletic|e|54|15171a|ffffff|stripes|Peffermill|500|110|-3.15|55.93
 Blackburn United|S|56|1b46a8|ffffff|plain|New Murrayfield Park|1500|100|-3.62|55.87
 Arniston Rangers|Z|53|7a1230|ffffff|plain|Newbyres Park|2000|110|-3.06|55.84
-Kirkcaldy & Dysart|e|55|1b46a8|ffffff|plain|Denfield Park|1000|100|-3.14|56.13
-Rosyth|Z|53|1b46a8|ffffff|plain|Fleet Grounds|1000|100|-3.42|56.03
-Bathgate Thistle|e|54|1b46a8|ffffff|plain|Creamery Park|2000|110|-3.64|55.9
-Heriot-Watt University|e|53|12224a|f5cf1b|plain|Riccarton Campus|500|60|-3.32|55.91
+Kirkcaldy & Dysart|e|55|c8102e|ffffff|plain|Denfield Park|1000|100|-3.14|56.13
+Rosyth|Z|53|c8102e|15171a|plain|Fleet Grounds|1000|100|-3.42|56.03
+Bathgate Thistle|e|54|1b46a8|ffffff|sleeves|Creamery Park|2000|110|-3.64|55.9
+Heriot-Watt University|e|53|f5cf1b|12224a|plain|Riccarton Campus|500|60|-3.32|55.91
 Vale of Leithen|Z|52|12224a|ffffff|plain|Victoria Park|1500|130|-3.06|55.62
-Kennoway Star Hearts|e|52|7a1230|ffffff|plain|Treaton Park|1000|110|-3.05|56.21
+Kennoway Star Hearts|e|52|1b46a8|ffffff|plain|Treaton Park|1000|110|-3.05|56.21
 Thornton Hibs|S|57|0a7a43|ffffff|plain|Memorial Park|1500|100|-3.15|56.16
-St Andrews United|S|59|15171a|ffffff|plain|Recreation Park|1000|130|-2.81|56.33
+St Andrews United|S|59|ffffff|15171a|stripes|Recreation Park|1000|130|-2.81|56.33
 Easthouses Lily|e|53|c8102e|ffffff|plain|Newbattle Complex|1500|90|-3.07|55.87
-Arthurlie|V|61|1b46a8|ffffff|plain|Dunterlie Park|3000|350|-4.39|55.8
-Hurlford United|V|61|c8102e|ffffff|plain|Blair Park|2000|300|-4.46|55.6
+Arthurlie|V|61|3a74e8|ffffff|stripes|Dunterlie Park|3000|350|-4.39|55.8
+Hurlford United|V|61|c8102e|ffffff|stripes|Blair Park|2000|300|-4.46|55.6
 Drumchapel United|V|60|c8102e|ffffff|plain|Donald Dewar Centre|1000|250|-4.38|55.91
 Glenafton Athletic|V|60|c8102e|ffffff|plain|Loch Park|3000|350|-4.19|55.38
 Shotts Bon Accord|V|60|7a1230|ffffff|plain|Hannah Park|2000|300|-3.8|55.82
-St Cadoc's|V|59|f5cf1b|1b46a8|plain|McKenna Park|1000|200|-4.38|55.82
+St Cadoc's|V|59|ffffff|c8102e|plain|McKenna Park|1000|200|-4.38|55.82
 Gartcairn|v|56|c8102e|15171a|plain|MTC Park|1000|180|-3.97|55.87
 Benburb|V|57|1b46a8|ffffff|plain|New Tinto Park|1000|200|-4.34|55.86
 Petershill|v|57|7a1230|ffffff|plain|Petershill Park|1500|220|-4.22|55.88
 Darvel|V|57|1b46a8|ffffff|plain|Recreation Park|2200|300|-4.28|55.61
 Cambuslang Rangers|v|54|1b46a8|ffffff|plain|Somervell Park|2000|250|-4.16|55.82
-Rutherglen Glencairn|V|60|15171a|ffffff|plain|New Southcroft Park|1500|250|-4.22|55.84
-Ashfield|Z|57|1b46a8|ffffff|plain|Saracen Park|3570|180|-4.25|55.89
-Blantyre Victoria|v|55|1b46a8|ffffff|plain|Castle Park|1500|150|-4.09|55.79
+Rutherglen Glencairn|V|60|ffffff|15171a|hoops|New Southcroft Park|1500|250|-4.22|55.84
+Ashfield|Z|57|ffffff|15171a|hoops|Saracen Park|3570|180|-4.25|55.89
+Blantyre Victoria|v|55|4a85ea|ffffff|plain|Castle Park|1500|150|-4.09|55.79
 Kilbirnie Ladeside|V|58|f5a81c|15171a|plain|Valefield Park|3000|200|-4.68|55.75
-Maybole Juniors|v|54|1b46a8|ffffff|plain|Ladywell Stadium|2000|150|-4.68|55.35
-Muirkirk|Z|55|1b46a8|ffffff|plain|Burnside Park|2000|140|-4.07|55.52
-Craigmark Burntonians|Z|55|c8102e|ffffff|plain|Station Park|1500|130|-4.4|55.33
-Whitletts Victoria|v|57|0a7a43|ffffff|hoops|Voluntary Park|1500|150|-4.6|55.47
+Maybole Juniors|v|54|7a1230|ffffff|plain|Ladywell Stadium|2000|150|-4.68|55.35
+Muirkirk|Z|55|1b46a8|15171a|stripes|Burnside Park|2000|140|-4.07|55.52
+Craigmark Burntonians|Z|55|c8102e|ffffff|sleeves|Station Park|1500|130|-4.4|55.33
+Whitletts Victoria|v|57|c8102e|15171a|stripes|Voluntary Park|1500|150|-4.6|55.47
 Lanark United|v|56|1b46a8|ffffff|plain|Moor Park|2000|140|-3.77|55.67
-Thorniewood United|v|56|1b46a8|ffffff|plain|Robertson Park|2000|140|-4.08|55.83
-Bellshill Athletic|v|56|15171a|ffffff|plain|Rockburn Park|1000|140|-4.02|55.82
-Larkhall Thistle|Z|54|c8102e|ffffff|plain|Gasworks Park|2000|140|-3.97|55.74
-Neilston|v|57|7a1230|1b46a8|plain|Brig O'Lea Stadium|2000|180|-4.43|55.79
-Vale of Clyde|V|59|1b46a8|ffffff|plain|Fullarton Park|1500|130|-4.17|55.84
+Thorniewood United|v|56|c8102e|15171a|plain|Robertson Park|2000|140|-4.08|55.83
+Bellshill Athletic|v|56|f5cf1b|15171a|stripes|Rockburn Park|1000|140|-4.02|55.82
+Larkhall Thistle|Z|54|ffffff|c8102e|stripes|Gasworks Park|2000|140|-3.97|55.74
+Neilston|v|57|c8102e|ffffff|plain|Brig O'Lea Stadium|2000|180|-4.43|55.79
+Vale of Clyde|V|59|12224a|ffffff|plain|Fullarton Park|1500|130|-4.17|55.84
 Yoker Athletic|Z|55|1b46a8|ffffff|plain|Holm Park|3500|140|-4.4|55.91
-Greenock Juniors|Z|55|1b46a8|ffffff|plain|Ravenscraig Stadium|3000|150|-4.8|55.94
-Edinburgh South|S|57|1b46a8|ffffff|plain|Paties Road Stadium|1200|120|-3.24|55.91
-Edinburgh University|S|56|0a7a43|ffffff|plain|New Peffermill Stadium|1100|100|-3.15|55.93
+Greenock Juniors|Z|55|c8102e|ffffff|hoops|Ravenscraig Stadium|3000|150|-4.8|55.94
+Edinburgh South|S|57|c8102e|ffffff|plain|Paties Road Stadium|1200|120|-3.24|55.91
+Edinburgh University|S|56|c8102e|12224a|plain|New Peffermill Stadium|1100|100|-3.15|55.93
 Hutchison Vale|e|55|7a1230|ffffff|plain|Saughton Enclosure|1000|110|-3.25|55.94
-Lochore Welfare|e|54|c8102e|ffffff|plain|Central Park|1200|110|-3.27|56.14
+Lochore Welfare|e|54|ffffff|15171a|stripes|Central Park|1200|110|-3.27|56.14
 Whitehill Welfare|e|54|7a1230|7ab8e6|plain|Ferguson Park|1500|120|-3.11|55.86
-West Calder United|e|53|1b46a8|ffffff|plain|Hermand Park|1000|100|-3.57|55.85
-Coldstream|e|53|1b46a8|ffffff|plain|Home Park|1000|90|-2.25|55.65
-Lochgelly Albert|e|52|c8102e|ffffff|plain|Gardiners Park|1500|100|-3.31|56.13
-St Roch's|V|59|0a7a43|ffffff|hoops|James McGrory Park|2000|250|-4.21|55.88
-Ardrossan Winton Rovers|V|58|c8102e|ffffff|plain|Winton Park|2000|220|-4.81|55.65
-Cumbernauld United|V|58|c8102e|ffffff|plain|Guy's Meadow|1000|180|-3.99|55.95
-Maryhill|v|55|c8102e|15171a|plain|Lochburn Park|1800|150|-4.29|55.9
-Lesmahagow|v|55|c8102e|ffffff|plain|Craighead Park|2000|130|-3.89|55.64
+West Calder United|e|53|c8102e|ffffff|plain|Hermand Park|1000|100|-3.57|55.85
+Coldstream|e|53|1b46a8|ffffff|sleeves|Home Park|1000|90|-2.25|55.65
+Lochgelly Albert|e|52|f5cf1b|15171a|plain|Gardiners Park|1500|100|-3.31|56.13
+St Roch's|V|59|ffffff|0a7a43|stripes|James McGrory Park|2000|250|-4.21|55.88
+Ardrossan Winton Rovers|V|58|15171a|ffffff|hoops|Winton Park|2000|220|-4.81|55.65
+Cumbernauld United|V|58|7a1230|ffffff|plain|Guy's Meadow|1000|180|-3.99|55.95
+Maryhill|v|55|ffffff|c8102e|plain|Lochburn Park|1800|150|-4.29|55.9
+Lesmahagow|v|55|c8102e|ffffff|sleeves|Craighead Park|2000|130|-3.89|55.64
 Kilsyth Rangers|v|55|1b46a8|ffffff|plain|Duncansfield|1500|140|-4.05|55.98
 Thorn Athletic|v|54|1b46a8|ffffff|plain|Thorn Athletic Sports Academy|500|100|-4.52|55.83`.split('\n').map(l=>{const[n,lg,s,a,b,k,g,cap,att,x,y,res]=l.split('|');return{id:'g_'+n.toLowerCase().replace(/[^a-z0-9]/g,''),n,lg,s:+s,a:'#'+a,b:'#'+b,k,g,cap:+cap,att:+att,x:+x,y:+y,...(res?{res:1}:{}),...(+y>57.58&&+x<-3.4?{north:1}:{})}});
 for(const c of CLUBS)c.lg='H';for(const g of GUEST)C[g.id]=g;
@@ -1082,6 +1085,7 @@ for(const c of Object.values(C))BASE[c.id]={s:c.s,att:c.att,lg:c.lg,cap:c.cap,g:
 const tierOf=d=>TIER[d]||9,mx=()=>S?.dv?MX[tierOf(S.dv[S.me])]||1:1,baseDv=()=>Object.fromEntries(Object.entries(BASE).filter(([,b])=>TIER[b.lg]).map(([i,b])=>[i,b.lg]));
 const baseLic=()=>{const o={g_golspiesutherland:1};for(const i of CU.sc.real)if(tierOf(BASE[i].lg)>5&&i!=='g_stonehaven')o[i]=1;return o},licd=i=>tierOf(S.dv[i])<6||!!S.lic[i];
 let LG=new Set(CLUBS.map(c=>c.id));const lgc=()=>[...LG].map(i=>C[i]),inD=(d,m=S.dv)=>Object.keys(m).filter(i=>m[i]===d);
+/* black edges to the gold band */Object.values(C).forEach(c=>{if(c.n==='Dumbarton')c.c='#15171a'});
 function resetClubs(){for(const i in BASE)Object.assign(C[i],BASE[i])}
 /* ---------- THE GROUND ----------
  S.gd[club]={n:projects finished, b:{w:weeks left}, nm:[stand names], o:[seasons a stand opened]}. Projects come in order: seats added, cost, weeks, share of the ground shut meanwhile.
@@ -1586,7 +1590,7 @@ function newsNow(res,k,M){const me=S.me,nm=i=>C[i].n,mn3=n=>n<18?n+' weeks':'abo
  const tally=q=>{const n={};for(const g of q.sc||[])if(g.i!=null&&S.P[g.i])n[g.i]=(n[g.i]||0)+1;return Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([i,n])=>({p:S.P[i],n,c:owner(+i)}))};
  if(lg){
   for(const q of res){const d=Math.abs(q.x-q.y),w=q.x>q.y?q.h:q.a,l=w===q.h?q.a:q.h,hi=Math.max(q.x,q.y),lo=Math.min(q.x,q.y);if(d<4||w===me||l===me)continue;const z=tally(q).find(z=>z.c===w),W=shn(w),L=shn(l);
-   const H=z?.n>2?[`${last(z.p.n)} hits ${nw(z.n)} as ${W} win big`,`${last(z.p.n)} too much for ${L}`]:[`${W} hit ${L} for ${nw(hi)}`,`${Cap(nw(hi))}-goal ${W} sweep ${L} aside`,`${L} taken apart by ${W}`,`Heavy defeat for ${L}`,...(w===q.a?[`${W} go to ${L} and score ${nw(hi)}`]:[])];if(z?.n>2)told.add(z.p.id);
+   const H=z?.n>2?[`${snm(z.p.id)} hits ${nw(z.n)} as ${W} win big`,`${snm(z.p.id)} too much for ${L}`]:[`${W} hit ${L} for ${nw(hi)}`,`${Cap(nw(hi))}-goal ${W} sweep ${L} aside`,`${L} taken apart by ${W}`,`Heavy defeat for ${L}`,...(w===q.a?[`${W} go to ${L} and score ${nw(hi)}`]:[])];if(z?.n>2)told.add(z.p.id);
    nws(3+d*.3,pick(H),`${z?.n>1?`${z.p.n} scored ${TMS(z.n)} as ${nm(w)} beat ${nm(l)} ${hi}–${lo}`:`${nm(w)} beat ${nm(l)} ${hi}–${lo}`} at ${C[q.h].g}.`)}
   const top=t[0];if(top.p>3){if(S.ldr&&S.ldr!==top.id){const g=top.pts-t[1].pts,by=g?`${nw(g)} ${g===1?'point':'points'} clear`:top.f-top.a>t[1].f-t[1].a?'ahead on goal difference':'ahead on goals scored',my=top.id===me;nws(my?8:5,my?'You\'re top of the league':pick([`${shn(top.id)} go top`,`${shn(top.id)} take over from ${shn(S.ldr)}`,`New leaders in ${thD(S.dv[me])}`]),`${nm(top.id)} have moved above ${nm(S.ldr)} and are ${by}.`)}S.ldr=top.id}
   for(const i of LG){if(!res.some(q=>q.h===i||q.a===i))continue;const s=streak(i),my=i===me,X=shn(i);
@@ -1596,8 +1600,8 @@ function newsNow(res,k,M){const me=S.me,nm=i=>C[i].n,mn3=n=>n<18?n+' weeks':'abo
    else if([8,12,16].includes(s.x))nws(my?6:3,pick([`${Cap(nw(s.x))} without a win for ${X}`,`${X} still looking for a win`]),`${my?'You haven\'t':nm(i)+' haven\'t'} won any of ${my?'your':'their'} last ${nw(s.x)} league games.`)}}
  /* hat-tricks, and men reaching 15, 20, 25 goals and so on */
  for(const q of res)for(const{p,n,c}of tally(q)){if(!c)continue;const o=c===q.h?q.a:q.h,[x,y]=c===q.h?[q.x,q.y]:[q.y,q.x],a=Math.floor(p.g/5)*5,past=a>14&&p.g-n<a;
-  if(n>2&&!told.has(p.id))nws(c===me?7:5,pick(n>3?[`${Cap(nw(n))} for ${last(p.n)}`]:[`${last(p.n)} hat-trick`,`Three for ${last(p.n)}`]),`${p.n} scored ${nw(n)} for ${nm(c)} in the ${x}–${y} ${x>y?'win over':x<y?'defeat by':'draw with'} ${nm(o)}.`);
-  else if(past)nws(c===me?6:4,`${last(p.n)} ${p.g>a?'passes':'reaches'} ${a}`,`${p.n} of ${nm(c)} now has ${p.g} goals this season.`)}
+  if(n>2&&!told.has(p.id))nws(c===me?7:5,pick(n>3?[`${Cap(nw(n))} for ${snm(p.id)}`]:[`${snm(p.id)} hat-trick`,`Three for ${snm(p.id)}`]),`${p.n} scored ${nw(n)} for ${nm(c)} in the ${x}–${y} ${x>y?'win over':x<y?'defeat by':'draw with'} ${nm(o)}.`);
+  else if(past)nws(c===me?6:4,`${snm(p.id)} ${p.g>a?'passes':'reaches'} ${a}`,`${p.n} of ${nm(c)} now has ${p.g} goals this season.`)}
  for(const i of LG)if(i!==me&&S.sq[i])for(const j of S.sq[i]){const p=S.P[j];if(p.out>12&&p.lj===S.week&&p.inj)nws(4.2,`Bad news for ${nm(i)}`,`${p.n} has ${ail(p.inj)} and will be out for ${mn3(p.out)}.`)}
  /* titles won, here and in the other leagues */
  for(const d of DV){const t=tableOf(d);if(!t[1]||S.nch?.[d])continue;const g=gamesIn(d,t.length);if(t[0].p&&t[0].pts-t[1].pts>3*(g-t[1].p)){(S.nch||={})[d]=1;if(t[0].id!==me){const left=g-t[0].p;nws((d===S.dv[me]?7:4.5)-tierOf(d)*.1,`${nm(t[0].id)} are champions`,`${nm(t[0].id)} have won ${thD(d)}${left>0?` with ${nw(left)} ${left===1?'game':'games'} to spare`:''}.`)}}}
@@ -1703,7 +1707,7 @@ function months(day){const m=day.getMonth(),t={};S.cal.forEach((c,w)=>{if(c.r==n
  const l=Object.entries(t).filter(([i,z])=>z[2]>2&&!C[i].res).sort((a,b)=>b[1][0]/b[1][2]-a[1][0]/a[1][2]||b[1][1]-a[1][1]),n=day.toLocaleDateString('en-GB',{month:'long'});if(!l.length)return;const w=l[0][0];
  if(w===S.me){conf(4);repute(.4);nws(9,`You're manager of the month for ${n}`,`${S.mn?`${S.mn} wins it with ${nw(l[0][1][0])}`:Cap(nw(l[0][1][0]))} points from ${nw(l[0][1][2])} league games.`)}else{const b=mgr(w),two=/ and /.test(b);nws(4.4,b?two?`${shn(w)} pair win manager of the month`:`${last(b)} is manager of the month`:`Manager of the month`,b?`${b} of ${C[w].n} ${two?'win':'wins'} the award for ${n}.`:`The award for ${n} goes to the ${C[w].n} manager.`)}
  const p=[...LG].filter(i=>!C[i].res&&S.sq[i]).flatMap(i=>S.sq[i].map(j=>S.P[j])).filter(p=>p.fm?.length>3&&S.week-(p.lw??-9)<2).map(p=>[p,p.fm.slice(-4).reduce((a,b)=>a+b,0)/4+p.g*.001]).sort((a,b)=>b[1]-a[1])[0]?.[0];
- if(p){const c=owner(p.id);if(c===S.me)p.mor=cl(p.mor+12,5,100);nws(c===S.me?8:4.3,`${last(p.n)} is player of the month`,`${p.n} of ${C[c].n} wins the award for ${n}.`)}}
+ if(p){const c=owner(p.id);if(c===S.me)p.mor=cl(p.mor+12,5,100);nws(c===S.me?8:4.3,`${snm(p.id)} is player of the month`,`${p.n} of ${C[c].n} wins the award for ${n}.`)}}
 /* a small club knocking out one from two or more tiers up, and who lifted each cup */
 function cupNews(c,res,win,x){if(!isEu(c)&&c!=='po')res.forEach((q)=>{const w=win.find(i=>i===q.h||i===q.a);if(!w||!S.dv[q.h]||!S.dv[q.a]||C[q.h].res||C[q.a].res)return;const l=w===q.h?q.a:q.h,d=tierOf(S.dv[w])-tierOf(S.dv[l]);if(d>1&&l!==S.me&&!(['ab','as','ns'].includes(c)))nws(w===S.me?8.5:4+d*.4,w===S.me?'Giant-killers!':`${C[w].n} shock ${C[l].n}`,`${C[w].n} have knocked out ${C[l].n}, who play ${nw(d)} tiers above them, in the ${CU[c].n}.`)});
  if(x.win&&x.win!==S.me&&C[x.win])nws(c==='sc'?6:4.6,`${C[x.win].n} win the ${CU[c].n}`,C[x.win].lg==='X'&&CTN[C[x.win].ct]?`The cup is going to ${CTN[C[x.win].ct]} this year.`:S.dv[x.win]&&C[x.win].g?`The cup is on its way to ${C[x.win].g}.`:`They beat ${C[res[0].h===x.win?res[0].a:res[0].h].n} in the final.`)}
@@ -1736,7 +1740,7 @@ const tabs=(a,v,o)=>`<div class="tabs">${o.map(([k,l,f])=>`<button data-a="${a}"
 const seg=(a,v,o)=>`<div class="seg">${o.map(([k,l])=>`<button data-a="${a}" data-v="${k}" aria-pressed="${String(k)===String(v)}">${l}</button>`).join('')}</div>`;
 const MENT=[[-1,'Cautious'],[0,'Balanced'],[1,'Attacking']],STY=[['direct','Direct'],['pass','Passing'],['press','High press']];
 /* wide stats tables: the name stays put while the numbers scroll */
-function sqtab(l,v){const H=v==='form'?['Form','App','Gls','Ast','Av','MoM']:AS;return`<p class="mute sm">Tap a name for the full player page.</p><div class="scroll"><table class="st${v==='form'?' fm6':''}"><thead><tr><th class="nm">Player</th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${l.map(p=>`<tr><td class="nm"><button data-a="pl" data-v="${p.id}">${esc(last(p.n))}</button> <span class="mute">${PN[p.p]}</span></td>${v==='form'?[p.fm.length?fo(p).replace('></','>0</'):'–',p.ap,p.g,p.as,ave(p),p.mom].map(x=>`<td>${x}</td>`).join(''):p.t.map(x=>`<td class="${x>14?'hi':x<8?'lo':''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function sqtab(l,v){const H=v==='form'?['Form','App','Gls','Ast','Av','MoM']:AS;return`<p class="mute sm">Tap a name for the full player page.</p><div class="scroll"><table class="st${v==='form'?' fm6':''}"><thead><tr><th class="nm">Player</th>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${l.map(p=>`<tr><td class="nm"><button data-a="pl" data-v="${p.id}">${esc(snm(p.id))}</button> <span class="mute">${PN[p.p]}</span></td>${v==='form'?[p.fm.length?fo(p).replace('></','>0</'):'–',p.ap,p.g,p.as,ave(p),p.mom].map(x=>`<td>${x}</td>`).join(''):p.t.map(x=>`<td class="${x>14?'hi':x<8?'lo':''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function leaders(){const a=Object.entries(S.sq).filter(([c])=>LG.has(c)).flatMap(([c,q])=>q.map(i=>({...S.P[i],c}))),mx=Math.max(1,...a.map(p=>p.rn));return lead==='r'?a.filter(p=>p.rn>=Math.max(1,mx/3)).sort((x,y)=>y.rs/y.rn-x.rs/x.rn||y.rn-x.rn).slice(0,20).map(p=>[p,ave(p)]):a.filter(p=>p[lead]).sort((x,y)=>y[lead]-x[lead]||x.ap-y.ap).slice(0,20).map(p=>[p,p[lead]])}
 const FRV=4,frOffer=()=>(S.fr|0)<FRV&&S.rs&&S.season===1&&!S.done&&!S.sacked&&!user.fra?.t;
 const whyless=(p,l)=>[proof(p)<1?`${p.pv|0} of ${PROVE} games to reach full price`:'',buyers(p,l).length?'':'Only lower-league clubs want him'].filter(Boolean).join('. ');
@@ -1809,7 +1813,7 @@ home(){let h=offerBox()+bidBox()+standBox()+conBox()+endBox()+licBox();if(frOffe
  h+=swipe('n',[['Team news',tnb],['In the news',newsBox()]]);const t=table(),p=t.findIndex(r=>r.id===S.me),a=cl(p-2,0,Math.max(0,t.length-5));
  h+=`<div class="cols">${swipe('t',[['Around you',tbl(t.slice(a,a+5),a)],['Results',S.last&&`<h3>${esc(S.last.lab)}</h3>${S.last.mom?`<p>Man of the match in your game: <b>${esc(S.last.mom.n)}</b>, ${esc(C[S.last.mom.c]?.n||'')}</p>`:''}${S.last.res.map(resl).join('')}`]])}<section><h2>Board confidence</h2><div class="big">${S.conf>75?'Delighted':S.conf>55?'Content':S.conf>35?'Uneasy':S.conf>18?'Worried':'On the brink'}</div><div class="bar"><i style="width:${S.conf}%;${S.conf<35?'background:var(--bad)':''}"></i></div><p class="mute">The target is to finish ${ord(S.target)} or better.</p>${S.fin?S.fin.mid?`<p>${esc(S.fin.mid)}: ${gbp(S.fin.inc)} in, ${gbp(S.fin.cost)} match costs.${S.fin.cut?` The money in includes ${gbp(S.fin.cut)}, your ${S.fin.pc}% share of the gate from a crowd of ${S.fin.at.toLocaleString('en-GB')}.`:''}</p>`:`<p>Last week: ${gbp(S.fin.inc)} in, ${gbp(S.fin.wages)} wages, ${gbp(S.fin.cost)} match costs.</p>`:`<p>Check the team, look at the weather, then kick off. Passing suits a dry day. Direct football suits a gale.</p>`}</section></div>`;
  return h},
-team(){const xl=S.xi.map(i=>i&&S.P[i]).filter(Boolean),sn=p=>(xl.some(q=>q!==p&&last(q.n)===last(p.n))?p.n.trim()[0]+'. ':'')+last(p.n),sl=slots(S.form),F=FORM[S.form],pos=[];pos.push([50,91,32]);[71,43,18].forEach((y,g)=>{for(let i=0;i<F[g];i++)pos.push([F[g]===1?50:(i+.5)/F[g]*96+2,y,Math.min(32,96/F[g]-.5)])});
+team(){const xl=S.xi.map(i=>i&&S.P[i]).filter(Boolean),sn=p=>snm(p.id),sl=slots(S.form),F=FORM[S.form],pos=[];pos.push([50,91,32]);[71,43,18].forEach((y,g)=>{for(let i=0;i<F[g];i++)pos.push([F[g]===1?50:(i+.5)/F[g]*96+2,y,Math.min(32,96/F[g]-.5)])});
  const me=S.sq[S.me].map(i=>S.P[i]).sort((a,b)=>POS.indexOf(a.p)-POS.indexOf(b.p)||b.r-a.r);
  return`<div class="cols"><section><h2>Your team</h2>${lout?`<p class="lout" role="status">${esc(lout)}</p>`:''}<p class="mute">Tap a player, then tap another to swap them.</p><div class="pit">${S.xi.map((i,k)=>{const p=i&&S.P[i];return`<button class="pl ${sel===i&&i?'sel':''}" data-a="sel" data-v="${i||'x'+k}" style="left:${pos[k][0]}%;top:${pos[k][1]}%;width:${pos[k][2]}%">${p?shirt(S.me):''}<span>${p?esc(sn(p)):'Empty'}</span>${p?`${abil(p,sl[k])}${avail(p)?tag(p):' out'}${p.p!==sl[k]?' ('+PN[p.p]+')':''}`:''}</button>`}).join('')}</div></section>
  <section><h3>Formation</h3>${seg('form',S.form,Object.keys(FORM).map(f=>[f,f]))}<h3>Approach</h3>${seg('ment',S.ment,MENT)}<h3>Style</h3>${seg('style',S.style,STY)}<p class="mute sm">Passing is best on a good surface. Direct is best in wind and mud. A high press starts strongly, but tired legs pay for it late on.</p><h3>Training this week</h3>${seg('train',S.train,[['fit','Fitness'],['att','Attacking'],['def','Defending']])}</section></div>
@@ -1851,7 +1855,7 @@ function draw(){if(!S)return title();if(S.mkr!==2){market();save()}if(!S.bk){S.b
  The engine (step) decides what happens each minute. The field (F) acts it out: agents steer smoothly
  towards targets, the ball is passed between them, and shots are queued and shown one at a time. */
 let M=null,F=null,X=null,mtab='feed',view=sget('hlm.view.v1')==='text'?'text':'2d',fast=false,paused=false,raf=0,subk=null,lastT=0,L=null;const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function play(){cover();const bad=S.xi.some(i=>!i||!S.P[i]||!avail(S.P[i]));if(bad){const left=S.xi.map(i=>i&&S.P[i]&&avail(S.P[i])?i:null),sl=slots(S.form),ins=[];left.forEach((i,k)=>{if(!i){const b=S.sq[S.me].map(j=>S.P[j]).filter(p=>avail(p)&&!left.includes(p.id)).sort(fits(sl[k]))[0],was=S.P[S.xi[k]];left[k]=b?b.id:null;if(b)ins.push(last(b.n)+(was?' for '+last(was.n):''))}});S.xi=left;toast('Changes: '+ins.join(', '))}
+function play(){cover();const bad=S.xi.some(i=>!i||!S.P[i]||!avail(S.P[i]));if(bad){const left=S.xi.map(i=>i&&S.P[i]&&avail(S.P[i])?i:null),sl=slots(S.form),ins=[];left.forEach((i,k)=>{if(!i){const b=S.sq[S.me].map(j=>S.P[j]).filter(p=>avail(p)&&!left.includes(p.id)).sort(fits(sl[k]))[0],was=S.P[S.xi[k]];left[k]=b?b.id:null;if(b)ins.push(snm(b.id)+(was?' for '+snm(was.id):''))}});S.xi=left;toast('Changes: '+ins.join(', '))}
  const c=cur(),f=c.f;M=mkMatch(f[0],f[1],c.neu);M.live=true;M.oth=(c.c?S.cups[c.c].ties.filter(t=>t[1]&&t.some(i=>LG.has(i))):c.cup?S.cup.ties:S.rounds[c.k.r]).filter(t=>!t.includes(S.me)).map(t=>Object.assign(mkMatch(t[0],t[1],c.neu),{xc:ET(c.c),meta:t[2]}));M.xc=ET(c.c);X={l:[],t:0};mtab='feed';M.cup=!!c.cup;M.meta=f[2];M.fin=c.fin;M.venue=c.venue;M.att=c.venue==='Hampden Park'?Math.min(50000,Math.round((C[f[0]].att+C[f[1]].att)*(1.1+R()*.3))):crowd(f[0],f[1]);M.ph=0;const H=kit(f[0]),W=awayKit(f[0],f[1]);M.kh=[H.a,H.b];M.ka=W.d;
  M.see={h:0,a:0,sh:[0,0],on:[0,0],sc:[]};L=null;flclear();field();
  $('match').hidden=false;$('match').scrollTop=0;document.body.style.overflow='hidden';$('feed').innerHTML='';$('mpan').innerHTML='';paused=false;
@@ -1871,7 +1875,7 @@ function mdraw(){const v=M.see;mbody();soRow();put('mres',v.h+'–'+v.a);put('mc
  $('mctl').innerHTML=M.ph===3?`<button class="btn go" data-a="ft" style="width:100%">Finish and see the results</button>`:M.ph===1?`<h2>What do you tell them at half time?</h2><p>${mood().t}</p><div class="row four" style="grid-template-columns:1.25fr 1.1fr 1fr"><button class="btn go" data-a="talk" data-v="fire">Demand more</button><button class="btn go" data-a="talk" data-v="calm">Keep calm</button><button class="btn" data-a="mch" aria-label="Make changes">Changes</button></div>`:`<div class="row four"${M.ph===4?' style="grid-template-columns:1fr 1fr 1fr"':''}><button class="btn" data-a="pause">${paused?'Play':'Pause'}</button><button class="btn" data-a="speed">${fast?'Slower':'Faster'}</button>${M.ph===4?'':'<button class="btn" data-a="mch" aria-label="Make changes">Changes</button>'}<button class="btn" data-a="skip" aria-label="Skip to end">Skip</button></div>`}
 function show(e){feed(e);chant(e);if(e.k==='goal')flash(e);if(e.k==='goal')M.see.sc.push({s:e.s===M.h?'h':'a',n:S.P[e.x.p]?.n||'',m:e.m,pk:e.x.pen});const i=e.s===M.h?0:1;if(e.k==='goal'||e.k==='shot'){M.see.sh[i]++;if(e.x.r!=='miss')M.see.on[i]++;if(e.k==='goal')i?M.see.a++:M.see.h++}mdraw()}
 /* the other grounds play the same minute; their goals show on the ticker */
-function others(quiet){for(const o of M.oth)for(const e of step(o))if(e.k==='goal'){o.nw=M.min;if(!quiet){const p=S.P[e.x.p],b=document.createElement('b');b.textContent=`${C[o.h.id].n} ${o.gh}–${o.ga} ${C[o.a.id].n}`;$('mtick').replaceChildren('Latest: ',b,` (${last(p.n)} ${mn(clk(o))}')`)}}}
+function others(quiet){for(const o of M.oth)for(const e of step(o))if(e.k==='goal'){o.nw=M.min;if(!quiet){const p=S.P[e.x.p],b=document.createElement('b');b.textContent=`${C[o.h.id].n} ${o.gh}–${o.ga} ${C[o.a.id].n}`;$('mtick').replaceChildren('Latest: ',b,` (${snm(p.id)} ${mn(clk(o))}')`)}}}
 function evenUp(){for(const[s,k]of[[M.h,'h'],[M.a,'a']]){const B=base(s,k==='h');F[k].forEach((p,j)=>p.b=B[j])}}
 function tick(){let n=0;const now=step(M);if(M.min===90)feed({m:90,t:`${M.add} minutes of stoppage time.`});if(now.some(e=>e.k==='red'||e.k==='inj'))evenUp();for(const e of now){if(e.k==='goal'||e.k==='shot')F.q.push(e);else{feed(e);if(e.k==='card'||e.k==='red'){flash(e);if(view==='2d'&&!F.att&&['hold','pass'].includes(F.mode)){const k=ot(keyOf(e.s)),B={x:cl(F.b.x,.06,.94),y:cl(F.b.y,.06,.94)};setpiece('free',k,{ball:B,taker:near(k,B)})}sfx('peep',.25)}if(view==='text')X.l.push({t:(e.k==='card'?'YELLOW CARD. ':e.k==='red'?'RED CARD! ':'')+e.t,s:e.s,d:FLK[e.k]?2:1.3,c:e.k})}n++}others();if(view==='text'&&!n&&R()<.38)quietly();mdraw()}
 
@@ -1888,11 +1892,11 @@ function setview(){const t=view==='text';$('cv').hidden=t;$('tbar').hidden=!t;$(
 
 /* ---------- TABS UNDER THE MATCH ---------- */
 function mbody(){const c=M.cup;$('mtabs').dataset.k!==mtab+c&&($('mtabs').innerHTML=seg('mtab',mtab,[['feed','Commentary'],['lat','Latest'],...(c||S.top6?[]:[['tab','Table']]),['rate','Ratings']]),$('mtabs').dataset.k=mtab+c);$('feed').hidden=mtab!=='feed';const v=M.see,g=$('mbody');
- const sk=v.sc.length;if($('mscor').dataset.k!==String(sk)||!sk){$('mscor').dataset.k=sk;$('mscor').innerHTML=['h','a'].map(k=>`<div>${v.sc.filter(z=>z.s===k).map(z=>esc(last(z.n))+' '+gm(z)).join(', ')}</div>`).join('')}
+ const sk=v.sc.length;if($('mscor').dataset.k!==String(sk)||!sk){$('mscor').dataset.k=sk;$('mscor').innerHTML=['h','a'].map(k=>`<div>${v.sc.filter(z=>z.s===k).map(z=>esc(snm(z.i,z.n))+' '+gm(z)).join(', ')}</div>`).join('')}
  if(mtab==='feed'){if(g.firstChild)g.innerHTML='';return}
- if(mtab==='lat')g.innerHTML=M.oth.length?M.oth.map(o=>`<div class="ls ${o.nw&&M.min-o.nw<3&&M.ph!==3?'new':''}"><span>${esc(C[o.h.id].n)}</span><b>${o.gh}–${o.ga}</b><span>${esc(C[o.a.id].n)}</span>${o.sc.length?`<small>${o.sc.map(z=>esc(last(z.n))+' '+gm(z)).join(', ')}</small>`:''}</div>`).join(''):'<p>No other games today.</p>';
+ if(mtab==='lat')g.innerHTML=M.oth.length?M.oth.map(o=>`<div class="ls ${o.nw&&M.min-o.nw<3&&M.ph!==3?'new':''}"><span>${esc(C[o.h.id].n)}</span><b>${o.gh}–${o.ga}</b><span>${esc(C[o.a.id].n)}</span>${o.sc.length?`<small>${o.sc.map(z=>esc(snm(z.i,z.n))+' '+gm(z)).join(', ')}</small>`:''}</div>`).join(''):'<p>No other games today.</p>';
  else if(mtab==='tab'){const t=Object.fromEntries(Object.keys(S.tab).map(q=>[q,{id:q,...S.tab[q]}])),ad=(h,a,x,y)=>{const H=t[h],A=t[a];H.p++;A.p++;H.f+=x;H.a+=y;A.f+=y;A.a+=x;if(x>y)H.pts+=3;else if(y>x)A.pts+=3;else{H.pts++;A.pts++}};ad(M.h.id,M.a.id,v.h,v.a);M.oth.forEach(o=>ad(o.h.id,o.a.id,o.gh,o.ga));g.innerHTML=`<p class="mute">${M.ph===3?'Final positions today':'As it stands'}</p>`+tbl(Object.values(t).sort((a,b)=>b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||C[a.id].n.localeCompare(C[b.id].n)),0,1)}
- else{const m=M.mom&&S.P[M.mom];g.innerHTML=(m?`<p>Man of the match: <b>${esc(m.n)}</b></p>`:'')+'<div class="rt">'+[M.h,M.a].map(s=>`<div><h3>${esc(C[s.id].n)}</h3>${[...s.used].filter(i=>S.P[i]).map(i=>{const k=M.mk?M.mk[i]:mark(M.pt[i]);return`<p class="${s.xi.includes(i)?'':'off'}"><span>${esc(last(S.P[i].n))}</span><b class="${k>7?'top':''}">${k}</b></p>`}).join('')}</div>`).join('')+'</div>'}}
+ else{const m=M.mom&&S.P[M.mom];g.innerHTML=(m?`<p>Man of the match: <b>${esc(m.n)}</b></p>`:'')+'<div class="rt">'+[M.h,M.a].map(s=>`<div><h3>${esc(C[s.id].n)}</h3>${[...s.used].filter(i=>S.P[i]).map(i=>{const k=M.mk?M.mk[i]:mark(M.pt[i]);return`<p class="${s.xi.includes(i)?'':'off'}"><span>${esc(snm(i))}</span><b class="${k>7?'top':''}">${k}</b></p>`}).join('')}</div>`).join('')+'</div>'}}
 /* level at the end of a tie that can't finish level: any other tie in the same position starts its extra time too */
 function rest(){while(M.oth.some(o=>!ended(o)))others(1)}
 function extraTime(quiet){rest();M.xt=M.min;M.oth.filter(needs).forEach(o=>o.xt=o.min);const t=`${M.gh}–${M.ga} after 90 minutes${M.meta?.a?', and level on aggregate':''}. Extra time.`;feed({m:290,t});if(quiet)return;sfx('half',.27);swapEnds();bar(t);kick(F.first);mdraw()}
@@ -1903,7 +1907,7 @@ function soStart(){M.see={h:M.gh,a:M.ga,sh:[M.h.sh,M.a.sh],on:[M.h.on,M.a.on],sc
 const soKick=()=>M.so[M.sho.i],soSide=k=>k.s==='h'?M.h:M.a,soName=k=>S.P[k.p]?.n||'The next man';
 function soDone(){const q=M.sho,k=soKick(),n=last(soName(k)),e=soSide(k);q[k.s].push(k.g);q.st='hold';q.t=0;const sc=`${q.h.filter(Boolean).length}–${q.a.filter(Boolean).length}`,t=k.g?`${n} scores. ${sc}.`:k.r==='save'?`${n}'s penalty is saved! It stays ${sc}.`:`${n} misses! It stays ${sc}.`;feed({m:0,t:`${C[e.id].n}: ${t}`});chant({k:k.g?'goal':'shot',s:e});if(view==='text')bar(t,e,k.g);mdraw()}
 function soNext(){const q=M.sho;q.i++;q.st='walk';q.t=0;q.said=0;F.att=null;F.trail=[];if(q.i>=M.so.length)full()}
-function soText(d){const q=M.sho;q.t+=d;if(q.st!=='hold'){if(!q.said){if(q.i||q.t>2.2){q.said=1;q.t=0;bar(`${last(soName(soKick()))} steps up for ${C[soSide(soKick()).id].n}.`,soSide(soKick()))}}else if(q.t>1.5){sfx('kick',.45);soDone()}}else if(q.t>1.7)soNext()}
+function soText(d){const q=M.sho;q.t+=d;if(q.st!=='hold'){if(!q.said){if(q.i||q.t>2.2){q.said=1;q.t=0;bar(`${snm(soKick().p,soName(soKick()))} steps up for ${C[soSide(soKick()).id].n}.`,soSide(soKick()))}}else if(q.t>1.5){sfx('kick',.45);soDone()}}else if(q.t>1.7)soNext()}
 function soSim(d){const q=M.sho,k=soKick(),K=k.s,b=F.b,SP={x:.892,y:.5},ti=Math.max(1,soSide(k).xi.indexOf(k.p)),tk=F[K][ti],gk=F[ot(K)][0],to={};F.now+=d;q.t+=d;F.att={p:tk};
  for(const z of['h','a']){let n=0;for(const p of F[z])to[z+p.j]=p===tk&&q.st!=='wait'?{x:q.st==='walk'?.865:.885,y:.5}:!p.j?(p===gk?{x:.988,y:.5}:{x:.84,y:.12}):{x:.475+.04*(n%2),y:(z==='h'?.09:.55)+.04*n++}}
  if(q.st==='walk'){b.x=ease(b.x,SP.x,7,d);b.y=ease(b.y,SP.y,7,d);b.z=ease(b.z,0,9,d);if(q.t>1.2&&dst(tk,{x:.865,y:.5})<.02&&dst(gk,{x:.988,y:.5})<.03&&dst(b,SP)<.01||q.t>5){q.st='shot';q.t=0;const u=R()<.5?-1:1;q.f={x:b.x,y:b.y};q.to=k.r==='goal'?{x:1.014,y:.5+u*(.025+R()*.025)}:k.r==='save'?{x:.98,y:.5+u*(.015+R()*.03)}:{x:1.03,y:.5+u*(.085+R()*.05)};q.dv=k.r==='save'?q.to.y:k.r==='goal'?.5-u*.04:.5+u*.05;q.z=k.r==='miss'?.5:.12;sfx('kick',.45,0,.86)}}
@@ -1952,8 +1956,8 @@ function sptake(){const q=F.sp,k=q.k;F.sp=null;if(q.type==='corner'&&q.clear){co
  const m=team(k).filter(p=>p.b.g>=(q.type==='goal'?2:1)),to=R()<.28?near(ot(k),{x:own(k,.5),y:.3+R()*.4}):pick(m.length?m:team(k).filter(p=>p.j));pass(to||F[k][1],{min:q.type==='goal'?1.05:.7})}
 /* act out one chance: win it if needed, thread it to the named player on the run, shoot */
 function chance(){const e=F.q[0],k=keyOf(e.s),dir=k==='h'?1:-1;let i=e.s.xi.indexOf(e.x.p);if(i<1)i=(team(k).filter(p=>p.j).pop()||F[k][1]).j;const p=F[k][i],spot={x:.5+dir*(.33+R()*.07),y:.32+R()*.36};F.att={e,p,k,dir};
- if(e.x.pen){feed({m:e.m,t:`Penalty to ${C[e.s.id].n}! ${last(S.P[e.x.p].n)} will take it.`});sfx('peep',.3);return setpiece('pen',k,{taker:p,ball:{x:.5+dir*.392,y:.5}})}
- const mi=e.x.m?e.s.xi.indexOf(e.x.m):-1;if(e.x.h&&mi>0&&mi!==i&&R()<.65){const t=F[k][mi],up=R()<.5;feed({m:e.m,t:`Corner to ${C[e.s.id].n}. ${last(S.P[e.x.m].n)} takes it.`});return setpiece('corner',k,{taker:t,man:p,spot:{x:.5+dir*(.395+R()*.02),y:up?.56:.44},ball:{x:.5+dir*.495,y:up?.012:.988}})}F.run={p,...spot};
+ if(e.x.pen){feed({m:e.m,t:`Penalty to ${C[e.s.id].n}! ${snm(e.x.p)} will take it.`});sfx('peep',.3);return setpiece('pen',k,{taker:p,ball:{x:.5+dir*.392,y:.5}})}
+ const mi=e.x.m?e.s.xi.indexOf(e.x.m):-1;if(e.x.h&&mi>0&&mi!==i&&R()<.65){const t=F[k][mi],up=R()<.5;feed({m:e.m,t:`Corner to ${C[e.s.id].n}. ${snm(e.x.m)} takes it.`});return setpiece('corner',k,{taker:t,man:p,spot:{x:.5+dir*(.395+R()*.02),y:up?.56:.44},ball:{x:.5+dir*.495,y:up?.012:.988}})}F.run={p,...spot};
  const feeder=F.side===k&&F.own&&F.own!==p?null:near(k,F.b);const through=()=>pass(p,{min:.85,next:shoot});if(feeder&&feeder!==p)pass(feeder,{min:.35,next:()=>{hold(feeder,.18);F.then=through}});else through()}
 function shoot(){const{p}=F.att;hold(p,.16);F.then=()=>{const{e,dir,k}=F.att,r=e.x.r,o=F[ot(k)][0],up=R()<.5?-1:1;sfx('kick',.45,0,.86);F.mode='shot';F.own=null;F.run=null;F.from={x:F.b.x,y:F.b.y};F.t=0;const g=.5+dir*.5;
   F.sh=r==='goal'?{x:g+dir*.014,y:.5+up*(.02+R()*.03)}:r==='save'?{x:g-dir*.022,y:.5+up*R()*.05}:{x:g+dir*.02,y:.5+up*(.085+R()*.09)};F.gk={p:o,x:g-dir*.022,y:r==='goal'?.5-up*.035:r==='save'?F.sh.y:.5+up*.05};F.dur=.3+dst(F.from,F.sh)*.9;F.arc=r==='miss'?.35:.12}}
@@ -2012,13 +2016,13 @@ function paint(){const c=$('cv'),W=c.clientWidth;if(!W)return;const H=Math.round
  for(const p of ps){const k=p.h?M.kh:M.ka,gk=!p.j;disc(p,r,gk?'#5fd0a0':k[0]);g.strokeStyle='#0009';g.lineWidth=1;g.stroke();disc(p,r*.42,gk?'#1d6b4c':k[1])}
  F.trail.forEach((t,i)=>{g.fillStyle=`rgba(255,255,255,${.08+.3*i/F.trail.length})`;g.beginPath();g.arc(X(t.x),Y(t.y)-t.z*r*3.2,r*.34,0,7);g.fill()});
  g.fillStyle='#0004';g.beginPath();g.ellipse(X(b.x)+1+b.z*r,Y(b.y)+r*.3+b.z*r*.6,r*.42,r*.28,0,0,7);g.fill();g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=.9;g.beginPath();g.arc(X(b.x),Y(b.y)-b.z*r*3.2,r*(.42+b.z*.16),0,7);g.fill();g.stroke();
- const tag=F.att?.p||F.cel?.p;if(tag){const id=(tag.h?M.h:M.a).xi[tag.j];if(id){g.font=`700 ${Math.max(12,W*.022)}px Archivo,Arial`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000b';g.fillStyle='#fff';const n=last(S.P[id].n),x=cl(X(tag.x),40,W-40),y=Y(tag.y)-r*1.7;g.strokeText(n,x,y);g.fillText(n,x,y)}}
+ const tag=F.att?.p||F.cel?.p;if(tag){const id=(tag.h?M.h:M.a).xi[tag.j];if(id){g.font=`700 ${Math.max(12,W*.022)}px Archivo,Arial`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000b';g.fillStyle='#fff';const n=snm(id),x=cl(X(tag.x),40,W-40),y=Y(tag.y)-r*1.7;g.strokeText(n,x,y);g.fillText(n,x,y)}}
  const z=quiet?0:performance.now();if(['rain','gale','snow'].includes(M.wx)){const sn=M.wx==='snow',sl=M.wx==='gale'?14:4;g.strokeStyle='#dfe9f066';g.lineWidth=1;g.fillStyle='#fff';g.beginPath();for(let i=0;i<50;i++){const x=((i*7919%1009)/1009*W+z*(sn?.02:M.wx==='gale'?.45:.08))%W,y=((i*3571%997)/997*H+z*(sn?.04:.5))%H;if(sn)g.fillRect(x,y,2.5,2.5);else{g.moveTo(x,y);g.lineTo(x+sl,y+9)}}g.stroke()}}
 function endMatch(){if(!M)return;away();flclear();const m=M;lout='';M=null;F=null;X=null;cancelAnimationFrame(raf);$('match').hidden=true;document.body.style.overflow='';finish(m);tab='home';swi={};conOpen=false;draw();scrollTo(0,0);party(m.cel)}
 
 /* ---------- SQUAD EDITOR ---------- */
 function editor(id){const c=kit(id),L=parse(user[id]?.t||SQUADS[id]),now={};(S?.sq?.[id]||[]).forEach(i=>{const p=S.P[i];if(p?.real)now[p.o||p.n]=p.n});sheet(`<h2>Squads and kits</h2><label for="ec">Club</label><select id="ec">${Object.keys(LV).map(d=>[LV[d],Object.values(C).filter(c=>c.lg===d&&(d!=='B'||!c.none)).sort((a,b)=>a.n.localeCompare(b.n))]).filter(x=>x[1].length).map(([l,q])=>`<optgroup label="${l}">${q.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>
- <div class="row" style="margin:14px 0"><span id="eprev" style="width:64px">${shirt(id)}</span><label>Main<br><input type="color" id="ea" value="${c.a}"></label><label>Second<br><input type="color" id="eb" value="${c.b}"></label><label style="flex:1">Pattern<br><select id="ek">${[['plain','Plain'],['stripes','Stripes'],['hoops','Hoops'],['sleeves','Contrast sleeves'],['band','Chest band'],['halves','Halves'],['diag','Diagonal halves'],['centre','Centre stripe'],['sash','Sash']].map(([k,l])=>`<option value="${k}" ${k===c.k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin:14px 0"><span id="eprev" style="width:64px">${shirt(id)}</span><label>Main<br><input type="color" id="ea" value="${c.a}"></label><label>Second<br><input type="color" id="eb" value="${c.b}"></label><label style="flex:1">Pattern<br><select id="ek">${[['plain','Plain'],['stripes','Stripes'],['hoops','Hoops'],['sleeves','Contrast sleeves'],['band','Chest band'],['halves','Halves'],['diag','Diagonal halves'],['centre','Centre stripe'],['sash','Sash'],['vee','Chest V']].map(([k,l])=>`<option value="${k}" ${k===c.k?'selected':''}>${l}</option>`).join('')}</select></label></div>
  ${L.length?`<h3>Names</h3><p class="mute sm">Ratings and positions stay the same. Clear a name to put the original back.</p><div id="enames">${L.map((q,i)=>`<label class="ren" for="en${i}"><em>${PN[q.p]}</em><input type="text" id="en${i}" data-o="${esc(q.n)}" value="${esc(now[q.n]||user[id]?.n?.[q.n]||q.n)}" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false"></label>`).join('')}</div>`:'<p class="mute">This club has made-up players, so there are no names to change here.</p>'}
  ${user[id]?.t?`<p class="mute sm">You saved your own squad for this club. Going back to the original replaces those players and resets their goals and appearances.</p>`:''}<div class="row renb"><button class="btn go" data-a="esave" data-v="${id}">Save</button>${user[id]?`<button class="btn" data-a="eorig" data-v="${id}">Back to original</button>`:''}<button class="btn" data-a="close">Close</button></div>`)}
 
@@ -2040,7 +2044,7 @@ const close=()=>$('sheet').hidden=true,owner=i=>Object.keys(S.sq).find(c=>S.sq[c
 const A={
 club(v){const c=C[v];askSheet(esc(c.n),`${esc(c.g)}, capacity ${c.cap.toLocaleString('en-GB')}. ${c.s>=65?'Expected to challenge for the title.':c.s>=60?'A top-half side with ambition.':c.s>=56?'Mid-table, and it won\'t be easy.':'A real test. Staying off the bottom would be an achievement.'} Cups: League Cup, ${CK.filter(q=>plays(q,v)).map(q=>CU[q].n).join(', ')}.${S&&!S.sacked?' This replaces your current career.':''}</p><label class="mnl" for="mnm">Your name, for the news <span class="mute">(you can leave it blank)</span></label><input type="text" id="mnm" maxlength="30" autocomplete="name" autocapitalize="words" spellcheck="false" value="${esc(sget('hlm.mgr.v1')||S?.mn||'')}"><p>`,'begin',v,'Take the job')},
 begin(v){const n=myName($('mnm')?.value);close();newGame(v);if(n){S.mn=n;sset('hlm.mgr.v1',n);save();draw()}scrollTo(0,0)},mnsave(){const n=myName($('mnm')?.value);S.mn=n;sset('hlm.mgr.v1',n);save();draw();toast(n?'Saved as '+n:'Name cleared')},resume(){draw();scrollTo(0,0)},title(){title();scrollTo(0,0)},tgo(){SND.on&&!live()?setTimeout(tgo,400):tgo()},snd:sndset,pegs(){start();scrollTo(0,0)},tab(v){tab=v;sel=null;lout='';fxi=null;draw();if(v==='fix')fxv==='me'?fxjump():scrollTo(0,$('hero').offsetHeight)},fxv(v){fxv=v;fxi=null;draw();v==='me'?fxjump():scrollTo(0,$('hero').offsetHeight)},fxgo(v){fxi=+v;draw()},play,skipwk(){finish(null);draw();party()},winx(){$('win').hidden=true;cancelAnimationFrame(WN.raf);if(!M)party()},nextgo(){close();nextSeason()},next(){const l=S.end?.me===S.me&&!S.end.gone?ending().filter(p=>!going(p)):[];if(!l.length)return nextSeason();askSheet('Start the new season?',`${l.length===1?'One player is':l.length+' players are'} still out of contract and will leave for nothing: ${l.map(p=>esc(p.n)).join(', ')}.`,'nextgo','','Start anyway')},close,
-ev(v){evok();if(!S.ev)return draw();fl();const m0=S.money;S.ev.r=evmon(EV[S.ev.i].o[v][1](S.P[S.ev.p?.[0]],S.P[S.ev.p?.[1]],S.ev.y));const m=S.money-m0;S.money=m0;book(m>0?'evi':'evo',m);save();draw()},auto(){const o=S.xi;S.xi=auto(S.me,S.form);lout=leftOut();sel=null;save();draw();const inn=S.xi.filter(i=>i&&!o.includes(i)).map(i=>last(S.P[i].n));toast(inn.length?`Best XI picked. In: ${inn.length>4?inn.length+' players':inn.join(', ')}`:'That was already your best XI')},
+ev(v){evok();if(!S.ev)return draw();fl();const m0=S.money;S.ev.r=evmon(EV[S.ev.i].o[v][1](S.P[S.ev.p?.[0]],S.P[S.ev.p?.[1]],S.ev.y));const m=S.money-m0;S.money=m0;book(m>0?'evi':'evo',m);save();draw()},auto(){const o=S.xi;S.xi=auto(S.me,S.form);lout=leftOut();sel=null;save();draw();const inn=S.xi.filter(i=>i&&!o.includes(i)).map(i=>snm(i));toast(inn.length?`Best XI picked. In: ${inn.length>4?inn.length+' players':inn.join(', ')}`:'That was already your best XI')},
 form(v){S.form=v;S.xi=auto(S.me,v);lout=leftOut();sel=null;save();draw()},ment(v){S.ment=+v;save();draw()},style(v){S.style=v;save();draw()},train(v){S.train=v;save();draw()},
 sel(v){const i=v[0]==='x'?v:+v;if(sel==null){sel=i;return draw()}if(sel!==i){const k=z=>typeof z==='string'?+z.slice(1):S.xi.indexOf(z),a=k(sel),b=k(i),pa=typeof sel==='string'?null:sel,pb=typeof i==='string'?null:i;if(a<0&&b<0){sel=i;return draw()}const inn=[a<0?pa:null,b<0?pb:null].find(Boolean);if(inn&&!avail(S.P[inn])){toast(S.P[inn].n+' is not available');sel=null;return draw()}if(a>=0)S.xi[a]=pb;if(b>=0)S.xi[b]=pa;lout='';save()}sel=null;draw()},
 squad(v){need(v);const q=S.sq[v].map(i=>S.P[i]).sort((a,b)=>POS.indexOf(a.p)-POS.indexOf(b.p)||b.r-a.r),t=S.tab[v]||S.od[S.dv[v]]?.t[v]||{w:0,d:0,l:0};sheet(`<div class="row" style="flex-wrap:nowrap"><span style="flex:0 0 56px">${shirt(v)}</span><div><h2 style="margin:0">${esc(C[v].n)}</h2><span class="mute">${esc(C[v].g)}. Won ${t.w}, drawn ${t.d}, lost ${t.l}.${mgr(v)?` Managed by ${esc(mgr(v))}.`:''}</span></div></div>${clubHon(v)}${v===S.me?'':'<p style="margin-top:12px">Tap a player to see his attributes or bid for him.</p>'}${q.map(p=>`<button class="li" data-a="pl" data-v="${p.id}"><em>${PN[p.p]}</em><span>${esc(p.n)}<br><span class="mute sm">${p.real&&!p.ak?'':`Age ${p.age}, `}${p.g} ${p.g===1?'goal':'goals'}</span></span><span>${v===S.me?'':gbp(ask(p))}</span><b>${p.r}${tag(p)}</b></button>`).join('')}<p style="margin-top:14px"><button class="btn" data-a="close">Close</button></p>`)},
@@ -2079,7 +2083,7 @@ nameback(){S.sq[S.me].forEach(i=>{const p=S.P[i];if(p.o){p.n=p.o;delete p.o}});s
 eorig(v){const t=user[v]?.t;delete user[v];sset('hlm.squads.v1',user);if(S?.sq?.[v]){if(t){S.sq[v].forEach(i=>delete S.P[i]);S.sq[v]=squad(v);if(v===S.me)S.xi=auto(v,S.form)}else S.sq[v].forEach(i=>{const p=S.P[i];if(p.o){p.n=p.o;delete p.o}});save();theme()}draw();editor(v);toast(C[v].n+' back to the original')},
 copysave(){copy(JSON.stringify({S,user}),'Save code copied')},loadsave(){sheet(`<h2>Paste your save code</h2><p>This replaces the career on this device.</p><textarea id="ls" rows="6"></textarea><div class="row" style="margin-top:10px"><button class="btn go" data-a="lsgo">Load it</button><button class="btn" data-a="close">Cancel</button></div>`)},
 lsgo(){try{const o=JSON.parse($('ls').value);if(!o.S?.sq||!C[o.S.me]||o.S.v!==1)throw 0;S=up(clean(o.S));if(!Object.keys(S.cups).length){S.week||(S.cups=allCups());}user=o.user&&typeof o.user==='object'?o.user:{};fixUser();sset('hlm.squads.v1',user);save();close();tab='home';draw();toast('Save loaded')}catch{toast('That code didn\'t work')}}};
-const fixUser=()=>{for(const k in user){const u=user[k],hx=/^#[0-9a-f]{6}$/i;if(!C[k]||!u||!hx.test(u.a)||!hx.test(u.b)||!['plain','stripes','hoops','sleeves','band','halves','diag','centre','sash'].includes(u.k))delete user[k];else{u.t=String(u.t||'');u.n=Object.fromEntries(Object.entries(u.n&&typeof u.n==='object'?u.n:{}).filter(([,x])=>typeof x==='string'&&x.trim()).slice(0,40).map(([o,x])=>[o,x.trim().slice(0,30)]));if(k==='fra'&&hash(u.t.trim())===3778860735)u.t=''}}};
+const fixUser=()=>{for(const k in user){const u=user[k],hx=/^#[0-9a-f]{6}$/i;if(!C[k]||!u||!hx.test(u.a)||!hx.test(u.b)||!['plain','stripes','hoops','sleeves','band','halves','diag','centre','sash','vee'].includes(u.k))delete user[k];else{u.t=String(u.t||'');u.n=Object.fromEntries(Object.entries(u.n&&typeof u.n==='object'?u.n:{}).filter(([,x])=>typeof x==='string'&&x.trim()).slice(0,40).map(([o,x])=>[o,x.trim().slice(0,30)]));if(k==='fra'&&hash(u.t.trim())===3778860735)u.t=''}}};
 const clean=s=>{for(const p of Object.values(s.P)){for(const k of['id','r','age','fit','mor','g','ap','y','out','ban'])p[k]=+p[k]||0;if(p.xc!=null&&!C[p.xc])delete p.xc;if(Array.isArray(p.t)&&p.t.length===12)p.t=p.t.map(v=>cl(Math.round(+v)||1,1,20));else delete p.t;if(p.rn!=null){for(const k of['as','rs','rn','mom'])p[k]=+p[k]||0;p.fm=(Array.isArray(p.fm)?p.fm:[]).map(v=>+v||0).slice(-5);p.lw=p.lw==null?+s.week||0:+p.lw||0}if(p.inj!=null)p.inj=String(p.inj).slice(0,30);for(const k of['pot','see','ow','lj','c','hg','hd','k','nb','lg'])if(p[k]!=null)p[k]=+p[k]||0;p.n=String(p.n).slice(0,40);if(p.o)p.o=String(p.o).slice(0,40);if(!POS.includes(p.p))p.p='M'}for(const k of['money','conf','year','season','week','target'])s[k]=+s[k]||0;for(const k of['pre','fno'])s[k]=Array.isArray(s[k])?s[k].map(Number).filter(i=>s.P[i]):null;s.roll=Array.isArray(s.roll)?s.roll.slice(-40).map(q=>({y:+q.y||0,l:Object.fromEntries(Object.entries(q.l||{}).filter(([k,v])=>LV[k]&&C[v])),c:Object.fromEntries(Object.entries(q.c||{}).filter(([k,v])=>(k==='lc'||CU[k])&&C[v]))})):null;s.cno=Array.isArray(s.cno)?s.cno.slice(-40).map(String):null;s.mn=myName(s.mn);if(s.mg&&typeof s.mg==='object'){for(const i in s.mg){const m=s.mg[i];if(!C[i]||!m?.n)delete s.mg[i];else s.mg[i]={n:String(m.n).slice(0,40),y:+m.y||0,w:+m.w||0}}}else delete s.mg;s.nw=Array.isArray(s.nw)?s.nw.filter(Array.isArray).slice(0,24).map(q=>[+q[0]||0,String(q[1]).slice(0,120),String(q[2]).slice(0,240)]):[];s.later=Array.isArray(s.later)?s.later.slice(0,9).map(l=>({w:+l.w||0,m:+l.m||0,c:+l.c||0,t:String(l.t).slice(0,160)})):null;s.tn=Array.isArray(s.tn)?s.tn.slice(0,20).map(x=>String(x).slice(0,160)):[];oldco(s);if(s.co&&typeof s.co==='object'){for(const k in s.co){const c=s.co[k];if(!CO[k]||!c||!(+c.q>0))delete s.co[k];else{delete c.l;c.n=String(c.n).slice(0,40);c.q=cl(Math.round(+c.q),40,95);c.w=cl(Math.round(+c.w)||0,0,9000)}}}else delete s.co;s.old=Array.isArray(s.old)?s.old.filter(o=>o&&Array.isArray(o.k)).slice(-8).map(o=>({n:String(o.n).slice(0,40),k:o.k.filter(k=>CO[k])})):[];if(!Array.isArray(s.yi)||!s.yi.every(i=>s.P[i]))s.yi=null;const okId=i=>i==null||!!C[i];if(s.cups&&(typeof s.cups!=='object'||!Object.entries(s.cups).every(([c,x])=>CU[c]&&x.wk?.length===CU[c].wk.length&&x.ties.every(t=>t.slice(0,2).every(okId))&&okId(x.win)&&x.log.every(l=>l.res.every(r=>okId(r.h)&&okId(r.a))))||(s.md&&!s.cups[s.md.c]))){delete s.cups;s.md=null}if(s.dv){if(!Object.entries(s.dv).every(([k,v])=>C[k]&&LV[v]))throw 0;for(const k in s.st||{})s.st[k]=+s.st[k]||50;s.rep=+s.rep||60;s.of=(Array.isArray(s.of)?s.of:[]).filter(o=>C[o.id]);if(!s.cups)s.cups={}}return s};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){if(!['tgo','snd','play'].includes(b.dataset.a))sfx('click',.13);A[b.dataset.a]?.(b.dataset.v)}else if(e.target===$('sheet'))close()});
 document.addEventListener('change',e=>{if(e.target.id==='fxs'){fxi=+e.target.value;draw()}if(e.target.id==='ec')editor(e.target.value);if(['ea','eb','ek'].includes(e.target.id)){const v=$('ec').value,o=user[v];user[v]={a:$('ea').value,b:$('eb').value,k:$('ek').value};$('eprev').innerHTML=shirt(v);if(o)user[v]=o;else delete user[v]}});
