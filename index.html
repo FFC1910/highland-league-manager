@@ -891,9 +891,9 @@ function euFix(s){const v=s.pv;if(!v||v.eu)return;if(s.done){v.eu=euWins(s.cups)
  const D=euDir(v);for(const c in D)for(const i of D[c]){const x=s.cups?.[c];if(!x||EUK.some(k=>s.cups[k]?.en?.includes(i)))continue;if(!x.tab&&x.r<2){(x.dir||=[]).push(i);x.en.push(i)}
   else if(x.tab&&x.fx&&x.r===2){const sc=j=>C[j].lg!=='X',o=x.en.filter(j=>!sc(j)&&!x.fx.some(m=>m.some(t=>t.slice(0,2).includes(j)&&t.slice(0,2).some(sc)))).sort((a,b)=>C[a].s-C[b].s)[0];if(!o)continue;const f=j=>j===o?i:j;x.fx=x.fx.map(m=>m.map(([a,b,q])=>[f(a),f(b),q]));x.ties=x.fx[0];x.en=x.en.map(f);x.tab=newTab(x.en)}}}
 const allCups=()=>({...mkCups(S),...newCups(S)});
-/* what UEFA pays, at about a third of the real sums so it suits the size of everything else here: in = reaching the league phase, w and d = each win and draw in it,
+/* what UEFA pays, at about a fifth of the real sums so it suits the size of everything else here: in = reaching the league phase, w and d = each win and draw in it,
    sh = one share, with 36 for top of the table down to one for bottom, po = the knockout play-off, then ko = last 16, quarter-final, semi-final, final and winning it */
-const UEM={cl:{in:5340000,w:600000,d:200000,sh:79000,po:290000,ko:[3150000,3600000,4300000,5300000,1860000]},el:{in:1240000,w:129000,d:43000,sh:21000,po:86000,ko:[500000,720000,1200000,2000000,1720000]},co:{in:910000,w:115000,d:38000,sh:8000,po:57000,ko:[230000,370000,720000,1150000,860000]}},
+const UEM={cl:{in:3200000,w:360000,d:120000,sh:47000,po:175000,ko:[1890000,2160000,2580000,3180000,1120000]},el:{in:745000,w:77000,d:26000,sh:13000,po:52000,ko:[300000,430000,720000,1200000,1030000]},co:{in:545000,w:69000,d:23000,sh:5000,po:34000,ko:[140000,220000,430000,690000,515000]}},
  uefa=(a,t)=>(S.ue||=[]).push([a,t]),
  /* the squad and staff share three tenths of everything Europe brings in */ubon=a=>book('bon',-Math.round(a*.3)),
  uepay=()=>{for(const[a,t]of S.ue||[]){book('pz',a);ubon(a);(S.tn||=[]).push(`UEFA has paid the club ${gbp(a)} for ${t}. The players and staff get ${gbp(a*.3)} of it in bonuses.`)}if(S.ue){S.ue=null;mark2()}};
