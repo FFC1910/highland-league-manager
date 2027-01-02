@@ -1625,7 +1625,7 @@ function stories(res,t,M){const me=S.me,nm=i=>C[i].n,N=t.length,at=i=>t.findInde
   else if(d&&d<4&&derby(q.h,q.a))nws(my?4.5:2.6,pick([`${W} win the derby`,`Derby win for ${W}`,`${W} get the better of ${L}`]),`${nm(w)} beat ${nm(l)} ${sc} at ${C[q.h].g}.`)}
  for(const i of LG){if(!res.some(q=>q.h===i||q.a===i))continue;const o=outs(i),my=i===me,X=shn(i),run=f=>{let n=1;while(o[n]&&f(o[n]))n++;return n-1};if(!o[0])continue;let cs=0;while(o[cs]?.a===0)cs++;
   const u=run(z=>z.d>=0),x=run(z=>z.d<=0);
-  if(o[0].d<0&&u>7)nws(my?6:3.8,`${X} beaten at last`,`${my?'You':nm(i)} had gone ${nw(u)} league games without defeat.`);
+  if(o[0].d<0&&u>7&&o.slice(1,u+1).filter(z=>z.d>0).length>2)nws(my?6:3.8,`${X} beaten at last`,`${my?'You':nm(i)} had gone ${nw(u)} league games without defeat.`);
   else if(o[0].d>0&&x>5)nws(my?7:3.6,pick([`${X} win at last`,`The wait is over for ${X}`,`First win in ${nw(x+1)} for ${X}`]),`${my?'You':nm(i)} hadn't won any of ${my?'your':'their'} last ${nw(x)} league games.`);
   else if([4,6,8,10].includes(cs))nws(my?6:3.2,pick([`No way past ${X}`,`${Cap(nw(cs))} clean sheets in a row for ${X}`]),`${my?'You haven\'t':nm(i)+' haven\'t'} let in a goal in ${my?'your':'their'} last ${nw(cs)} league games.`)}
  const g=gamesIn(S.dv[me],N);if(pl>g*.55&&t[3]&&t[0].pts-t[3].pts<4&&!(S.nch||={}).tt){S.nch.tt=1;const b=t[0].pts-t[3].pts;nws(4.5,'Tight at the top',`${b?`Only ${nw(b)} ${b===1?'point separates':'points separate'}`:'Nothing but goal difference separates'} the top four: ${t.slice(0,3).map(r=>nm(r.id)).join(', ')} and ${nm(t[3].id)}.`)}
