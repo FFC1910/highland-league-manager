@@ -545,17 +545,21 @@ const place=(id,q,k)=>{const h=hash(q.n);if(!'ge'.includes(id[0])||id[1]!=='_'||
 /* every new career shakes the ratings up a little: usually a point or two either way, three at the very most, so the set order broadly holds.
    It's worked out from the career's own number (S.cs) and the name, so a club looks the same each time you meet it. S.rr marks the careers that have it */
 const wob=(id,n)=>{if(!S.rr||user[id]?.t)return 0;const h=hash(n+'/'+S.cs);return(h>>>3)%4+(h>>>11)%4-3};
+/* Highland League squads only: anyone outside a club's best 14 goes up by as much as five, never past the 14th man. If that still leaves someone under 50, the club's lowest are spread from 50 to 52 in the same order. S.lf marks the careers that have it */
+const HLC=new Set(CLUBS.map(c=>c.id));
+function raiseLow(P){const b=[...P].sort((x,y)=>y.r-x.r),was=b.map(p=>p.r),m=was[13],lo=was.at(-1),to=was.map((r,k)=>k<14?r:Math.min(r+5,m)),low=to.some(r=>r<50);
+ b.forEach((p,k)=>{let r=to[k];if(low&&was[k]<52)r=Math.max(r,Math.round(50+2*(was[k]-lo)/(52-lo)));if(r!==p.r){p.r=r;gen(p);for(let n=0;n<40&&p.r<50;n++)tweak(p,1)}})}
 function squad0(id){const s=C[id].s,yrs=(S.season||1)-1,own=yrs||S.sq[S.me]&&id!==S.me?mineReal():null,kp={},list=parse(user[id]?.t||SQUADS[id]).map(q=>({...q,k:(kp[q.p]=(kp[q.p]??-1)+1)})).filter(q=>!own?.has(q.n)&&(!yrs||yrs+age0(id,q.n)<35)),out=list.map(q=>{const i=mk(q.p,q.r?Math.min(Math.max(q.r,81),q.r+wob(id,q.n)):s+place(id,q,q.k)+wob(id,q.n),yrs+age0(id,q.n),q.n),x=user[id]?.n?.[q.n];S.P[i].real=1;if(AGES[id]?.[q.n])S.P[i].ak=1;if(x){S.P[i].o=q.n;S.P[i].n=x}return i});
  const need={G:2,D:7,M:7,F:4};for(const p of POS){let h=out.filter(i=>S.P[i].p===p).length;const min=list.length?{G:1,D:4,M:4,F:2}[p]:need[p];for(;h<min;h++){const first=h<{G:1,D:4,M:4,F:2}[p];mk(p,s+(list.length&&id[0]==='e'&&id[1]==='_'&&S.season<8?-9:first?2:-5)+ri(-4,4));out.push(S.nid)}}
  while(out.length<16)out.push(mk(pick(['D','M','F']),s-(list.length&&id[1]==='_'&&id[0]==='e'?13:5)+ri(-3,3)));
- const sl=['G','D','D','D','D','M','M','M','M','F','F'],use=new Set();let sum=0;for(const p of sl){const b=out.map(i=>S.P[i]).filter(q=>q.p===p&&!use.has(q)).sort((a,b)=>b.r-a.r)[0];if(b){use.add(b);sum+=b.r}}const sh=Math.round(s+2-sum/use.size);out.forEach((i,k)=>{if(!list[k]?.r)S.P[i].r=cl(S.P[i].r+sh,30,list.length&&s<=68?72:s+7);gen(S.P[i])});return out}
+ const sl=['G','D','D','D','D','M','M','M','M','F','F'],use=new Set();let sum=0;for(const p of sl){const b=out.map(i=>S.P[i]).filter(q=>q.p===p&&!use.has(q)).sort((a,b)=>b.r-a.r)[0];if(b){use.add(b);sum+=b.r}}const sh=Math.round(s+2-sum/use.size);out.forEach((i,k)=>{if(!list[k]?.r)S.P[i].r=cl(S.P[i].r+sh,30,list.length&&s<=68?72:s+7);gen(S.P[i])});if(S.lf&&HLC.has(id)&&!user[id]?.t)raiseLow(out.map(i=>S.P[i]));return out}
 const val=p=>Math.round(cl(((p.r-38)**2*9+Math.max(0,p.r-74)*300)*(p.age>30?.6:p.age<23||p.real&&STAR[p.o||p.n]?1.35:1)*(p.ret?.15:p.out>7?.6:1),200,60000)*mx()/50)*50,wbase=r=>((r-34)*2+Math.max(0,r-86)**2*1.7)*mx(),/* the very best cost far more than the merely good */wage=p=>Math.max(10,Math.round(wbase(p.r)*(p.k||1)));
 const avail=p=>!p.out&&!p.ban;
 
 /* ---------- SEASON ---------- */
 const FORM={'4-4-2':[4,4,2],'4-3-3':[4,3,3],'4-5-1':[4,5,1],'3-5-2':[3,5,2],'5-3-2':[5,3,2]},slots=f=>['G',...FORM[f].flatMap((n,i)=>Array(n).fill(POS[i+1]))];
 const CUPN=['Preliminary round','Round of 16','Quarter-final','Semi-final','Final'],CW=[6,13,20,27,38];
-function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,lu:1,rb:2,ra:1,cs:ri(1,1e6),rr:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
+function newGame(id){resetClubs();LG=new Set(CLUBS.map(c=>c.id));S={v:1,lu:1,rb:2,ra:1,cs:ri(1,1e6),rr:1,lf:1,dv:baseDv(),st:{},lic:baseLic(),rep:C[id].s,of:[],rs:1,fr:FRV,fs:1,me:id,nid:0,P:{},sq:{},season:1,year:2026,money:6000+(C[id].s-50)*900,conf:60,form:'4-4-2',ment:0,style:'direct',train:'fit',hist:[],news:[]};
  for(const c of CLUBS)S.sq[c.id]=squad(c.id);S.aif={};for(const c of CLUBS)S.aif[c.id]=pick(Object.keys(FORM));if(id!=='bro')S.aif.bro='4-3-3';setSpon();startSeason();sdseason();S.xi=auto(id,S.form);market();save();theme();tab='home';sel=null;draw()}
 function setTarget(){const ids=[...LG],n=ids.length,rank=ids.sort((x,y)=>str(y)-str(x)).indexOf(S.me)+1;S.target=rank<=3?2:n<14?Math.min(n-2,rank):rank<=8?rank:Math.min(n-2,16,rank);S.target=Math.max(S.target,newUp(S,n))}
 /* a club just promoted is only asked to stay up, however good it looks on paper, and the season after that to finish in the top half */
