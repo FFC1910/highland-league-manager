@@ -1634,7 +1634,7 @@ function stories(res,t,M){const me=S.me,nm=i=>C[i].n,N=t.length,at=i=>t.findInde
  else if(z&&z.m>85&&us===th&&us&&z.s===s)nws(5.5,`${shn(me)} snatch a point`,`Your equaliser against ${nm(op)} came in the ${ord(Math.min(z.m,90))} minute.`);
  if(!aw&&M?.att){const b=S.bc?.y===S.year&&S.bc.c===me?S.bc:{n:0,v:0};if(b.n>2&&M.att>b.v)nws(4.1,'Biggest crowd of the season',`There were ${M.att.toLocaleString('en-GB')} at ${C[me].g} to see you play ${nm(op)}.`);S.bc={y:S.year,c:me,n:b.n+1,v:Math.max(b.v,M.att)}}}
 /* ordinary club stories fill up a quiet week */
-function townNews(){const me=S.me,nm=i=>C[i].n;const mth=dt(S.week).getMonth()+1,had=(S.nw||[]).length;for(let n=had?had<4?1:0:2;n>0&&R()<.9;n--){const u=S.nu||[],l=TOWN.map((z,i)=>{const[a,b]=z.includes('@')?z.split('@'):['',z];return{i,a,b}}).filter(z=>!u.includes(z.i)&&(!z.a||z.a.split(',').includes(mth+''))&&(z.b[0]!=='*'||small())),sn=l.filter(z=>z.a);if(!l.length)break;
+function townNews(){const me=S.me,nm=i=>C[i].n;const mth=dt(S.week).getMonth()+1,had=(S.nw||[]).length;for(let n=had?had<5?1:0:2;n>0&&R()<.9;n--){const u=S.nu||[],l=TOWN.map((z,i)=>{const[a,b]=z.includes('@')?z.split('@'):['',z];return{i,a,b}}).filter(z=>!u.includes(z.i)&&(!z.a||z.a.split(',').includes(mth+''))&&(z.b[0]!=='*'||small())),sn=l.filter(z=>z.a);if(!l.length)break;
  const z=pick(sn.length&&R()<.4?sn:l),[h,b]=z.b.replace('*','').split('|');S.nu=[...u,z.i].slice(-26);nws(1,h,b.replace(/{club}/g,nm(me)).replace(/{ground}/g,C[me].g))}}
 function newsNow(res,k,M){const me=S.me,nm=i=>C[i].n,mn3=n=>n<18?n+' weeks':'about '+Math.round(n/4.35)+' months',told=new Set(),lg=k.r!=null&&res.length,t=table();
  /* how many each man scored in a game */
